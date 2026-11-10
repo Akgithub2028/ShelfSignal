@@ -96,7 +96,7 @@ DemandPulse is deployable as:
 #### 1. Clone & Set Up Backend
 ```bash
 git clone https://github.com/Akgithub2028/ShelfSignal.git
-cd DemandVision
+cd DemandPulse
 
 # Create virtual environment
 python -m venv venv
