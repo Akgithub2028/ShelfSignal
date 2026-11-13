@@ -1,4 +1,4 @@
-name: DemandPulse CI
+name: ShelfSignal CI
 
 on:
   push:

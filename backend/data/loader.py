@@ -1,4 +1,4 @@
-"""Data Loader for DemandVision AI
+"""Data Loader for ShelfSignal
 Thread-safe cached data loader providing filtered views, summaries, and metadata.
 Optimized for low-memory enterprise deployment.
 """
@@ -42,6 +42,7 @@ class DataLoader:
         self._metadata: Optional[Dict[str, Any]] = None
         self._quality_report: Optional[Dict[str, Any]] = None
         self._is_loaded: bool = False
+        self._revision = 0
         self._load_lock = threading.Lock()
         self._initialized = True
         
@@ -51,6 +52,11 @@ class DataLoader:
     def is_available(self) -> bool:
         """Checks if dataset is loaded and available."""
         return self._is_loaded and self._df is not None and not self._df.empty
+
+    @property
+    def revision(self) -> int:
+        """Version of the loaded demand history within this process."""
+        return self._revision
         
     def load_data(self, force_reload: bool = False) -> bool:
         """Loads or reloads processed dataset into memory."""
@@ -104,6 +110,7 @@ class DataLoader:
                     with open(QUALITY_REPORT_FILE, "r", encoding="utf-8") as f:
                         self._quality_report = json.load(f)
                         
+                self._revision += 1
                 self._is_loaded = True
                 print(f"[DataLoader] Successfully loaded {len(self._df):,} rows.")
                 return True

@@ -1,4 +1,4 @@
-"""Product Intelligence Score Engine for DemandVision AI
+"""Product Intelligence Score Engine for ShelfSignal
 Calculates a transparent, reproducible, normalized 0-100 score for commercial products.
 
 Scoring Components (Total = 100):

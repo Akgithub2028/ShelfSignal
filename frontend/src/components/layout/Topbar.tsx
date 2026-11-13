@@ -45,7 +45,7 @@ export const Topbar: React.FC<TopbarProps> = ({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `DemandPulse_Executive_Brief_${new Date().toISOString().slice(0, 10)}.md`);
+      link.setAttribute('download', `ShelfSignal_Executive_Brief_${new Date().toISOString().slice(0, 10)}.md`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

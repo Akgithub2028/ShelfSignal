@@ -1,4 +1,4 @@
-"""Indian Retail Product Catalog and Store Registry for DemandVision AI
+"""Indian Retail Product Catalog and Store Registry for ShelfSignal
 Provides an illustrative India-focused business localization layer for the
 benchmark Kaggle store-item demand forecasting dataset.
 
@@ -15,7 +15,8 @@ We maintain a strict separation between:
 from typing import Dict, Any, List, Optional
 import os
 import json
-from pathlib import Path
+
+from backend.config import PROCESSED_DATA_DIR
 
 # 10 Illustrative Indian Store Locations
 STORE_REGISTRY: Dict[int, Dict[str, Any]] = {
@@ -1366,7 +1367,7 @@ RAW_100_PRODUCTS: List[Dict[str, Any]] = [
 ]
 
 # File path for runtime editable price persistence
-CONFIG_DIR = Path(__file__).parent.parent.parent / "data" / "processed"
+CONFIG_DIR = PROCESSED_DATA_DIR
 PRICES_OVERRIDE_FILE = CONFIG_DIR / "configured_prices.json"
 
 # In-memory working copies

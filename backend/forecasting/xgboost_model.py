@@ -1,4 +1,4 @@
-"""XGBoost Forecasting Engine for DemandVision AI
+"""XGBoost Forecasting Engine for ShelfSignal
 Constructs lagged and calendar features and performs recursive multi-step forecasting.
 Guarantees chronological feature engineering without lookahead leakage.
 """

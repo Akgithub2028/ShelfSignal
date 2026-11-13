@@ -1,4 +1,4 @@
-"""Data Science Lab Analytics Service for DemandVision AI
+"""Data Science Lab Analytics Service for ShelfSignal
 Provides transparent data quality audits, feature engineering inspection, and ML explainability.
 Designed for technical interviews, recruiters, and Data Science portfolio walkthroughs.
 """

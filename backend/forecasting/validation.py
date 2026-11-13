@@ -1,4 +1,4 @@
-"""Walk-Forward Chronological Model Validation for DemandVision AI
+"""Walk-Forward Chronological Model Validation for ShelfSignal
 Evaluates and benchmarks forecasting models without future data leakage.
 """
 

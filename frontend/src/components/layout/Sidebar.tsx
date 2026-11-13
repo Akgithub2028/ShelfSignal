@@ -133,7 +133,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div>
             <h1 className="font-extrabold text-sm tracking-tight text-white flex items-center space-x-1.5">
-              <span>DemandPulse</span>
+              <span>ShelfSignal</span>
               <span className="text-brand-cyan text-[10px] font-mono px-1 py-0.5 rounded bg-brand-cyan/15 border border-brand-cyan/30">
                 AI
               </span>

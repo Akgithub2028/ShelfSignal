@@ -1,4 +1,4 @@
-"""ARIMA Forecasting Engine for DemandVision AI
+"""ARIMA Forecasting Engine for ShelfSignal
 Fits Autoregressive Integrated Moving Average models with confidence intervals.
 """
 

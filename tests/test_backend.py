@@ -1,7 +1,10 @@
-"""Comprehensive QA and Integration Test Suite for DemandVision AI
+"""Comprehensive QA and Integration Test Suite for ShelfSignal
 Tests data validation, preprocessing, forecasting models, inventory formulas, and API routes.
 """
 
+from io import BytesIO
+
+from fastapi import HTTPException, UploadFile
 import pytest
 import pandas as pd
 import numpy as np
@@ -25,7 +28,7 @@ def test_health_endpoint():
     """Verifies that the health status returns healthy and app metadata."""
     res = get_health_status()
     assert res.status == "healthy"
-    assert res.app_name in ("DemandPulse", "DemandVision Pro", "DemandVision AI")
+    assert res.app_name == "ShelfSignal"
     assert res.dataset_loaded is True
 
 
@@ -163,6 +166,90 @@ def test_api_forecasting_and_decomposition():
     assert forecast_res["metrics"]["wape"] > 0
 
 
+@pytest.mark.parametrize("model_id", ["naive", "moving_average"])
+def test_forecast_calendar_uses_the_selected_model(model_id):
+    plain_forecast = get_forecast(store=1, item=1, model_id=model_id, horizon=7)
+    dashboard = get_forecast(store=1, item=1, model_id=model_id, horizon=7, include_calendar=True)
+
+    assert "calendar" not in plain_forecast
+    calendar = dashboard["calendar"]
+    assert dashboard["model_id"] == model_id
+    assert calendar["model_used"] == dashboard["model_name"]
+    assert calendar["horizon_days"] == 7
+    assert [(day["date"], day["predicted_units"]) for day in calendar["calendar_days"]] == [
+        (point["date"], point["predicted_sales"]) for point in dashboard["forecast"]
+    ]
+
+
+def test_cached_forecast_uses_current_catalog_prices(monkeypatch):
+    from backend.forecasting import forecast_service
+
+    service = forecast_service.ForecastService()
+    before = service.generate_forecast(store=1, item=1, model_id="naive", horizon=7)
+    updated = {
+        **forecast_service.get_product(1),
+        "unit_price": before["unit_price"] + 20,
+        "configured_price_inr": before["unit_price"] + 20,
+        "unit_cost": before["unit_cost"] + 5,
+    }
+    monkeypatch.setattr(forecast_service, "get_product", lambda item: updated)
+
+    def unexpected_fit(*args, **kwargs):
+        pytest.fail("A price edit should reuse the cached demand predictions")
+
+    monkeypatch.setattr(NaiveForecaster, "fit", unexpected_fit)
+    after = service.generate_forecast(store=1, item=1, model_id="naive", horizon=7)
+    units = after["summary"]["total_predicted_units"]
+
+    assert after["forecast"] == before["forecast"]
+    assert after["configured_price_inr"] == updated["configured_price_inr"]
+    assert after["summary"]["predicted_revenue"] == round(units * updated["unit_price"], 2)
+    assert after["summary"]["predicted_cost"] == round(units * updated["unit_cost"], 2)
+    assert after["summary"]["predicted_gross_profit"] == round(
+        after["summary"]["predicted_revenue"] - after["summary"]["predicted_cost"], 2
+    )
+
+
+def test_forecasts_follow_successful_csv_imports(tmp_path, monkeypatch):
+    from backend.api.routes import overview
+    from backend.data import loader
+
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    processed_dir = tmp_path / "processed"
+    processed_dir.mkdir()
+    train_file = raw_dir / "train.csv"
+    monkeypatch.setattr(overview, "RAW_DATA_DIR", raw_dir)
+    monkeypatch.setattr(overview, "PROCESSED_DATA_DIR", processed_dir)
+    monkeypatch.setattr(overview, "TRAIN_FILE", train_file)
+    monkeypatch.setattr(loader, "TRAIN_FILE", train_file)
+    monkeypatch.setattr(loader.DataLoader, "_instance", None)
+    for name in ("CLEAN_DATA_FILE", "MONTHLY_DATA_FILE", "DAILY_TOTAL_FILE", "METADATA_FILE", "QUALITY_REPORT_FILE"):
+        monkeypatch.setattr(loader, name, processed_dir / getattr(loader, name).name)
+
+    def import_month(year, daily_sales):
+        rows = ["date,store,item,sales"]
+        rows.extend(f"{year}-01-{day:02},1,1,{daily_sales}" for day in range(1, 29))
+        file = UploadFile(file=BytesIO("\n".join(rows).encode()), filename="train.csv")
+        overview.upload_dataset_csv(file)
+
+    import_month(2024, 12)
+    params = {"store": 1, "item": 1, "model_id": "naive", "horizon": 7, "include_calendar": True}
+    original = get_forecast(**params)
+    assert original["forecast_date"] == "2024-01-28"
+
+    with pytest.raises(HTTPException) as exc_info:
+        overview.upload_dataset_csv(UploadFile(file=BytesIO(b"bad\nvalue\n"), filename="bad.csv"))
+    assert exc_info.value.status_code == 400
+    assert get_forecast(**params) == original
+
+    import_month(2025, 23)
+    refreshed = get_forecast(**params)
+    assert refreshed["forecast_date"] == "2025-01-28"
+    assert {point["predicted_sales"] for point in refreshed["forecast"]} == {23}
+    assert refreshed["calendar"]["calendar_days"][0]["date"] == "2025-01-29"
+
+
 def test_api_model_performance_leaderboard():
     """Verifies walk-forward chronological evaluation leaderboard."""
     perf = get_model_performance(store=1, item=1, horizon=14)
@@ -295,8 +382,52 @@ def test_executive_summary_report_endpoint():
     assert res["status"] == "success"
     assert "kpis" in res
     assert "markdown_report" in res
-    assert "DemandPulse Executive Intelligence Brief" in res["markdown_report"]
+    assert "ShelfSignal Executive Intelligence Brief" in res["markdown_report"]
     assert res["kpis"]["total_units"] > 0
+
+
+def test_abc_xyz_segmentation_analysis():
+    """Verifies ABC-XYZ 9-segment multi-criteria inventory matrix."""
+    from backend.inventory.abc_xyz import calculate_abc_xyz_analysis
+    res = calculate_abc_xyz_analysis(store=1)
+    assert res["status"] == "success"
+    assert "summary" in res
+    assert "matrix_grid" in res
+    assert len(res["items"]) > 0
+    # Check that A, B, C classes are assigned
+    classes = {it["abc_class"] for it in res["items"]}
+    assert "A" in classes
+    assert "B" in classes
+    assert "C" in classes
+    # Check that 9 segments exist
+    assert "AX" in res["matrix_grid"]
+    assert "CZ" in res["matrix_grid"]
+
+
+def test_csv_export_endpoints():
+    """Verifies RFC-4180 CSV export endpoints for forecast, PO, and ABC-XYZ."""
+    from backend.api.routes.inventory import (
+        export_forecast_csv_endpoint,
+        export_inventory_po_csv_endpoint,
+        export_abc_xyz_csv_endpoint,
+    )
+    # Forecast CSV
+    res_fc = export_forecast_csv_endpoint(store=1, item=1)
+    assert res_fc.media_type == "text/csv"
+    assert b"predicted_sales_units" in res_fc.body
+    assert b"estimated_revenue_inr" in res_fc.body
+
+    # Replenishment PO CSV
+    res_po = export_inventory_po_csv_endpoint(store=1)
+    assert res_po.media_type == "text/csv"
+    assert b"suggested_order_qty" in res_po.body
+    assert b"reorder_point" in res_po.body
+
+    # ABC-XYZ Matrix CSV
+    res_abc = export_abc_xyz_csv_endpoint(store=1)
+    assert res_abc.media_type == "text/csv"
+    assert b"abc_class" in res_abc.body
+    assert b"coefficient_of_variation_cv" in res_abc.body
 
 
 def test_frontend_dist_integration():

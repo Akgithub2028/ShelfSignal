@@ -1,4 +1,4 @@
-"""Pydantic Models and Schemas for DemandVision AI
+"""Pydantic Models and Schemas for ShelfSignal
 """
 
 from typing import List, Dict, Any, Optional

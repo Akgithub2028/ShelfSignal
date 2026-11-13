@@ -1,12 +1,17 @@
 """Overview and Dataset Management Endpoints
 """
 
+import gzip
 import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Lock
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Query, HTTPException, UploadFile, File
 from backend.data.loader import get_data_loader
 from backend.data.processor import process_raw_dataset
+from backend.data.validator import DataValidationError
 from backend.analytics.sales_analysis import compute_executive_overview
 from backend.data.catalog import (
     get_all_products,
@@ -17,9 +22,10 @@ from backend.data.catalog import (
     get_all_categories,
     update_product_price,
 )
-from backend.config import TRAIN_FILE, RAW_DATA_DIR
+from backend.config import ON_VERCEL, PROCESSED_DATA_DIR, TRAIN_FILE, RAW_DATA_DIR
 
 router = APIRouter()
+_dataset_write_lock = Lock()
 
 
 class UpdatePriceRequest(BaseModel):
@@ -188,31 +194,44 @@ def get_dataset_quality_report():
 
 
 @router.post("/dataset/upload")
-async def upload_dataset_csv(file: UploadFile = File(...)):
+def upload_dataset_csv(file: UploadFile = File(...)):
     """Accepts user upload of train.csv, validates it, and triggers processing."""
-    if not file.filename.endswith(".csv"):
+    filename = file.filename or ""
+    compressed = filename.endswith(".csv.gz")
+    if not compressed and not filename.endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV files (.csv) are accepted.")
 
-    RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    temp_path = RAW_DATA_DIR / "uploaded_train.csv"
-    
     try:
-        with open(temp_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-            
-        # Move or replace train.csv
-        shutil.move(temp_path, TRAIN_FILE)
-        
-        # Trigger processing
-        metadata = process_raw_dataset()
-        
-        # Reload memory cache
-        loader = get_data_loader()
-        loader.load_data(force_reload=True)
-        
+        with TemporaryDirectory(dir=RAW_DATA_DIR) as staging:
+            staged_train = Path(staging) / TRAIN_FILE.name
+            staged_output = Path(staging) / "processed"
+            with staged_train.open("wb") as buffer:
+                if compressed:
+                    with gzip.GzipFile(fileobj=file.file, mode="rb") as source:
+                        copied = 0
+                        while chunk := source.read(1024 * 1024):
+                            copied += len(chunk)
+                            if ON_VERCEL and copied > 50 * 1024 * 1024:
+                                raise HTTPException(413, "Uncompressed CSV exceeds 50 MiB.")
+                            buffer.write(chunk)
+                else:
+                    shutil.copyfileobj(file.file, buffer)
+
+            metadata = process_raw_dataset(input_path=staged_train, output_dir=staged_output)
+            with _dataset_write_lock:
+                staged_train.replace(TRAIN_FILE)
+                for artifact in staged_output.iterdir():
+                    artifact.replace(PROCESSED_DATA_DIR / artifact.name)
+                if not get_data_loader().load_data(force_reload=True):
+                    raise HTTPException(status_code=500, detail="The processed dataset could not be loaded.")
+
         return {
             "message": "Dataset uploaded and processed successfully.",
             "metadata": metadata
         }
+    except HTTPException:
+        raise
+    except (DataValidationError, EOFError, gzip.BadGzipFile) as e:
+        raise HTTPException(status_code=400, detail=f"Invalid CSV upload: {e}") from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to process uploaded file: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process uploaded file: {e}") from e

@@ -1,29 +1,15 @@
-# Exploratory Data Analysis (EDA) Summary Report
-## DemandVision AI: Retail Sales Intelligence Findings
+# ShelfSignal exploratory data report
 
-### 1. Dataset Dimensions & Completeness
-- **Total Records**: 913,000 daily observations.
-- **Timeline**: 2013-01-01 to 2017-12-31 (1,826 days).
-- **Locations**: 10 distinct store locations.
-- **Assortment**: 50 unique items.
-- **Completeness**: 0 missing values, 0 duplicate rows, and continuous daily sequences.
+The bundled training set contains 913,000 daily observations from 2013-01-01 through 2017-12-31, spanning 10 anonymized stores and 50 items. The four training columns contain no missing cells, and the file has no duplicate rows.
 
----
+| Measure | Result |
+| --- | --- |
+| Total units sold | 47,704,512 |
+| Highest-volume stores | Store 2 with 6,120,128 units and Store 8 with 5,856,169 units |
+| Lowest-volume store | Store 7 with 3,320,009 units |
+| Highest-volume items | Item 15 with 1,607,442 units and Item 28 with 1,604,713 units |
+| Lowest-volume item | Item 5 with 335,230 units |
 
-### 2. Key Findings & Empirical Insights
+Average sales were highest on Sundays (62.14 units per store–item observation) and lowest on Mondays (41.43 units). Grouped by calendar month, July averaged 67.00 units per observation and January averaged 35.52 units.
 
-1. **Top Stores & Sales Concentration**:
-   - **Store #2** and **Store #8** are the highest revenue locations, generating ~13.7% and ~13.5% of total sales volume respectively.
-   - **Store #7** is the lowest performing store (~7.7% of volume), indicating geographic footprint variance.
-
-2. **SKU Velocity & Pareto Dynamics**:
-   - **Item #15** and **Item #28** lead the product assortment with over 1.6 million units sold each.
-   - Low-volume products like **Item #5** generate ~350,000 units over the 5-year period.
-
-3. **Weekly Seasonality**:
-   - Friday through Sunday shows a +32.4% uplift compared to Monday through Thursday baselines.
-   - Saturday is the peak volume day across all 10 locations.
-
-4. **Annual Seasonality & Troughs**:
-   - Summer surge: Demand rises steadily from March, peaking in July (~2.9 million units chain-wide).
-   - Winter trough: January and February exhibit annual troughs (~1.6 million units chain-wide).
+See the [data dictionary](../docs/DATA_DICTIONARY.md) for source and schema details.

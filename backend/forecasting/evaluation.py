@@ -1,4 +1,4 @@
-"""Forecasting Evaluation Metrics for DemandVision AI
+"""Forecasting Evaluation Metrics for ShelfSignal
 Computes MAE, RMSE, MAPE (with zero-protection), WAPE, and R2.
 """
 

@@ -1,4 +1,4 @@
-"""Advanced Analytics Endpoints for DemandVision AI
+"""Advanced Analytics Endpoints for ShelfSignal
 Exposes Product Intelligence Scores, Anomaly Detection, Demand Heatmap matrices,
 Forecast Calendar timelines, and Data Science Lab explainability metrics.
 """
@@ -154,7 +154,7 @@ def get_executive_summary_report_endpoint(
     date_str = datetime.now().strftime("%B %d, %Y")
 
     md_lines = [
-        f"# DemandPulse Executive Intelligence Brief",
+        f"# ShelfSignal Executive Intelligence Brief",
         f"**Target Location:** {location_label} | **Date:** {date_str}",
         "",
         "## 1. Executive Performance Summary",
@@ -188,7 +188,7 @@ def get_executive_summary_report_endpoint(
         "3. **Audit Machine Learning Forecasts:** Review XGBoost feature importance to align procurement with 7-day cyclical shopping patterns.",
         "",
         "---",
-        "*Report generated automatically by DemandPulse AI Engine. Probabilistic metrics based on out-of-sample chronological holdout validation.*",
+        "*Report generated automatically by ShelfSignal AI Engine. Probabilistic metrics based on out-of-sample chronological holdout validation.*",
     ])
 
     markdown_report = "\n".join(md_lines)

@@ -1,5 +1,5 @@
 # ==========================================
-# Multi-Stage Dockerfile for DemandPulse
+# Multi-Stage Dockerfile for ShelfSignal
 # ==========================================
 
 # Stage 1: Build Frontend Assets

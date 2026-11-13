@@ -1,4 +1,4 @@
-"""Data Processor for DemandVision AI
+"""Data Processor for ShelfSignal
 Handles cleaning, chronological sorting, aggregation, and caching of processed data.
 Keeps raw files untouched.
 """
@@ -132,10 +132,10 @@ def process_raw_dataset(
         }
     }
     
-    with open(METADATA_FILE, "w", encoding="utf-8") as f:
+    with (out_dir / METADATA_FILE.name).open("w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
         
-    with open(QUALITY_REPORT_FILE, "w", encoding="utf-8") as f:
+    with (out_dir / QUALITY_REPORT_FILE.name).open("w", encoding="utf-8") as f:
         json.dump(validation_report, f, indent=2)
         
     print("[Processor] Processing complete. Metadata & Quality Report written.")

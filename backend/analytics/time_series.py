@@ -1,4 +1,4 @@
-"""Time-Series Analytics for DemandVision AI
+"""Time-Series Analytics for ShelfSignal
 Provides decomposition, rolling metrics, autocorrelation (ACF/PACF), and stationarity tests.
 """
 

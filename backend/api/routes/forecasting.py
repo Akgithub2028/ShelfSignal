@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Query, HTTPException
 from backend.data.loader import get_data_loader
 from backend.analytics.time_series import compute_time_series_decomposition
+from backend.forecasting.calendar import build_forecast_calendar
 from backend.forecasting.forecast_service import get_forecast_service
 
 router = APIRouter()
@@ -44,8 +45,9 @@ def get_forecast(
     item: int = Query(1, ge=1, le=50),
     model_id: str = Query("xgboost"),
     horizon: int = Query(30, ge=7, le=90),
+    include_calendar: bool = False,
 ):
-    """Generates future sales forecast and prediction intervals for a store & item."""
+    """Generate a demand forecast, with an optional calendar built from the same prediction."""
     store_val = store if isinstance(store, int) else 1
     item_val = item if isinstance(item, int) else 1
     model_id_val = model_id if isinstance(model_id, str) else "xgboost"
@@ -59,6 +61,8 @@ def get_forecast(
     result = service.generate_forecast(store=store_val, item=item_val, model_id=model_id_val, horizon=horizon_val)
     if "error" in result:
         raise HTTPException(status_code=400, detail=result["error"])
+    if include_calendar:
+        return {**result, "calendar": build_forecast_calendar(result)}
     return result
 
 

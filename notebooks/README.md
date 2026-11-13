@@ -1,11 +1,6 @@
-Add learning notebooks here in this order:
-1. 01_dataset_understanding.ipynb
-2. 02_data_cleaning.ipynb
-3. 03_exploratory_data_analysis.ipynb
-4. 04_trend_and_seasonality.ipynb
-5. 05_baseline_and_arima.ipynb
-6. 06_xgboost_forecasting.ipynb
-7. 07_model_evaluation.ipynb
-8. 08_inventory_intelligence.ipynb
+# ShelfSignal notebooks
 
-Create notebooks as you complete each learning phase; avoid duplicating unexplained code.
+1. [Exploratory data analysis](01_exploratory_data_analysis.ipynb) inspects dataset quality and sales patterns.
+2. [Model benchmarking](02_forecasting_model_benchmarking.ipynb) compares forecasts against held-out observations.
+
+Use a Jupyter kernel with the project dependencies. Run the notebooks in order with the bundled data available. The [reports](../reports) contain the written summaries.

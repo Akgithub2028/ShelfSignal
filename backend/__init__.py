@@ -1,1 +1,1 @@
-# DemandVision AI Backend Package
+# ShelfSignal Backend Package

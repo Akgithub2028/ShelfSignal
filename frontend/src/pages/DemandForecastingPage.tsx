@@ -13,7 +13,8 @@ import {
   AlertTriangle,
   Flame,
   BarChart2,
-  CalendarDays
+  CalendarDays,
+  Download,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -28,7 +29,8 @@ import {
 } from 'recharts';
 
 import { api } from '../services/api';
-import { ForecastResponse, ForecastModelInfo, ProductCatalogItem, StoreProfile, ForecastCalendarResponse } from '../types/api';
+import { ForecastResponse, ForecastModelInfo, ProductCatalogItem, StoreProfile } from '../types/api';
+import { EmptyState } from '../components/common/EmptyState';
 import { MetricCard } from '../components/common/MetricCard';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 import { formatINR, formatIndianNumber } from '../utils/formatters';
@@ -49,8 +51,7 @@ export const DemandForecastingPage: React.FC<{
   const [catalog, setCatalog] = useState<ProductCatalogItem[]>([]);
   const [stores, setStores] = useState<StoreProfile[]>([]);
   const [forecastData, setForecastData] = useState<ForecastResponse | null>(null);
-  const [calendarData, setCalendarData] = useState<ForecastCalendarResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Sync with global store/item if changed from outside
@@ -66,37 +67,29 @@ export const DemandForecastingPage: React.FC<{
     api.getCatalogStores().then((res) => setStores(res.stores)).catch(console.error);
   }, []);
 
-  const runForecast = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const [res, calRes] = await Promise.all([
-        api.getForecast({
-          store,
-          item,
-          model_id: modelId,
-          horizon,
-        }),
-        api.getForecastCalendar({
-          store,
-          item,
-          horizon,
-        }).catch(() => null)
-      ]);
-      setForecastData(res);
-      if (calRes) setCalendarData(calRes);
-      onStoreChange(store);
-      onItemChange(item);
-    } catch (err: any) {
-      setError(err.message || 'Failed to generate demand forecast.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    runForecast();
-  }, [store, item, modelId, horizon]);
+    const controller = new AbortController();
+    setIsLoading(true);
+    setError(null);
+
+    api.getForecast({ store, item, model_id: modelId, horizon }, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setForecastData(result);
+        onStoreChange(store);
+        onItemChange(item);
+      })
+      .catch((err: Error) => {
+        if (!controller.signal.aborted) setError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [store, item, modelId, horizon, onStoreChange, onItemChange]);
+
+  const calendarData = forecastData?.calendar;
 
   // Merge history and forecast for seamless fan chart display
   const chartPoints = forecastData
@@ -215,8 +208,10 @@ export const DemandForecastingPage: React.FC<{
         </div>
       </div>
 
-      {isLoading && !forecastData ? (
+      {isLoading ? (
         <LoadingSkeleton rows={4} height="h-36" />
+      ) : error ? (
+        <EmptyState title="Forecast unavailable" description={error} icon={<AlertTriangle className="w-8 h-8" />} />
       ) : (
         <>
           {/* Selected Product Commercial Profile Banner */}
@@ -251,6 +246,15 @@ export const DemandForecastingPage: React.FC<{
                   <span className="text-slate-400 text-[10px]">Estimated Profit</span>
                   <p className="text-sm font-bold text-brand-cyan">{formatINR(forecastData?.summary.predicted_gross_profit)}</p>
                 </div>
+                <a
+                  href={api.getForecastCsvUrl({ store, item, horizon, model_id: modelId })}
+                  download
+                  className="px-3 py-1.5 rounded-lg bg-surface-card hover:bg-slate-800 text-slate-200 border border-surface-border text-xs font-semibold flex items-center space-x-1.5 transition-colors shadow-sm font-sans"
+                  title="Download time-series forecast schedule CSV"
+                >
+                  <Download className="w-3.5 h-3.5 text-brand-cyan" />
+                  <span>Export CSV</span>
+                </a>
               </div>
             </div>
           )}
@@ -311,7 +315,7 @@ export const DemandForecastingPage: React.FC<{
                 }`}
               >
                 <CalendarDays className="w-3.5 h-3.5" />
-                <span>30-Day Forward Demand Calendar</span>
+                <span>{horizon}-Day Forward Demand Calendar</span>
               </button>
             </div>
 

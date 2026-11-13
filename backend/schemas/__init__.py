@@ -1,1 +1,1 @@
-# Pydantic Schemas Package for DemandVision AI
+# Pydantic Schemas Package for ShelfSignal

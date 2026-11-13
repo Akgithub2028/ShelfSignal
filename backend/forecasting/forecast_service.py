@@ -1,13 +1,15 @@
-"""Forecast Service for DemandVision AI
+"""Forecast Service for ShelfSignal
 Coordinates model training, forecasting, caching, and evaluation across models.
 """
 
+from functools import lru_cache
 from typing import Dict, Any, List, Optional
 import time
 import pandas as pd
 import numpy as np
 
-from backend.data.loader import get_data_loader
+from backend.data.catalog import get_product, get_store
+from backend.data.loader import DataLoader, get_data_loader
 from backend.forecasting.baseline import NaiveForecaster, MovingAverageForecaster, ExponentialSmoothingForecaster
 from backend.forecasting.arima_model import ARIMAForecaster
 from backend.forecasting.xgboost_model import XGBoostForecaster
@@ -55,10 +57,7 @@ AVAILABLE_MODELS = [
 
 class ForecastService:
     """Service to handle model selection, training, evaluation, and forecast generation."""
-    
-    def __init__(self):
-        self._cache: Dict[str, Any] = {}
-        
+
     def get_available_models(self) -> List[Dict[str, Any]]:
         return AVAILABLE_MODELS
 
@@ -70,11 +69,47 @@ class ForecastService:
         horizon: int = 30
     ) -> Dict[str, Any]:
         """Generates future forecast and historical context for a specific store and item."""
-        cache_key = f"{store}_{item}_{model_id}_{horizon}"
-        if cache_key in self._cache:
-            return self._cache[cache_key]
-
         loader = get_data_loader()
+        if not loader.is_available():
+            return {"error": "Dataset not loaded."}
+
+        demand_forecast = self._forecast_demand(loader, loader.revision, store, item, model_id, horizon)
+        if "error" in demand_forecast:
+            return dict(demand_forecast)
+
+        product = get_product(item)
+        unit_price = product["unit_price"]
+        unit_cost = product["unit_cost"]
+        summary = demand_forecast["summary"]
+        total_units = summary["total_predicted_units"]
+        revenue = round(total_units * unit_price, 2)
+        cost = round(total_units * unit_cost, 2)
+
+        return {
+            **demand_forecast,
+            "unit_price": unit_price,
+            "configured_price_inr": product.get("configured_price_inr", unit_price),
+            "unit_cost": unit_cost,
+            "margin_pct": product["margin_pct"],
+            "summary": {
+                **summary,
+                "predicted_revenue": revenue,
+                "predicted_cost": cost,
+                "predicted_gross_profit": round(revenue - cost, 2),
+            },
+        }
+
+    @lru_cache(maxsize=256)
+    def _forecast_demand(
+        self,
+        loader: DataLoader,
+        revision: int,
+        store: int,
+        item: int,
+        model_id: str,
+        horizon: int,
+    ) -> Dict[str, Any]:
+        """Cache predictions by dataset revision, with pricing applied by the caller."""
         df = loader.get_data(store=store, item=item)
         
         if df.empty:
@@ -151,16 +186,10 @@ class ForecastService:
         avg_predicted_daily = round(float(np.mean(future_preds)), 1)
         peak_predicted_daily = round(float(np.max(future_preds)), 1)
 
-        # Financial unit economics enrichment
-        from backend.data.catalog import get_product, get_store
         prod_meta = get_product(item)
         store_meta = get_store(store)
 
-        predicted_revenue = round(total_predicted_units * prod_meta["unit_price"], 2)
-        predicted_cost = round(total_predicted_units * prod_meta["unit_cost"], 2)
-        predicted_gross_profit = round(predicted_revenue - predicted_cost, 2)
-
-        result = {
+        return {
             "store": store,
             "store_name": store_meta["name"],
             "item": item,
@@ -170,10 +199,6 @@ class ForecastService:
             "category": prod_meta["category"],
             "brand": prod_meta["brand"],
             "package_size": prod_meta.get("package_size", "Standard Pack"),
-            "unit_price": prod_meta["unit_price"],
-            "configured_price_inr": prod_meta.get("configured_price_inr", prod_meta["unit_price"]),
-            "unit_cost": prod_meta["unit_cost"],
-            "margin_pct": prod_meta["margin_pct"],
             "currency": "INR",
             "currency_symbol": "₹",
             "model_id": model_id_clean,
@@ -186,18 +211,12 @@ class ForecastService:
                 "total_predicted_units": total_predicted_units,
                 "avg_daily_forecast": avg_predicted_daily,
                 "peak_daily_forecast": peak_predicted_daily,
-                "predicted_revenue": predicted_revenue,
-                "predicted_cost": predicted_cost,
-                "predicted_gross_profit": predicted_gross_profit,
             },
             "history": history_points,
             "forecast": forecast_points,
             "combined_series": history_points + forecast_points,
             "disclaimer": "Estimated based on configured demo prices. Forecasts are probabilistic mathematical estimates based on historical patterns, not guaranteed future outcomes."
         }
-        
-        self._cache[cache_key] = result
-        return result
 
 
 _forecast_service: Optional[ForecastService] = None

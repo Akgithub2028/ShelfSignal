@@ -1,4 +1,4 @@
-"""Demand and Inventory Risk Engine for DemandVision AI
+"""Demand and Inventory Risk Engine for ShelfSignal
 Multi-factor risk scoring and classification system for retail replenishment.
 
 Risk Factors Evaluated:

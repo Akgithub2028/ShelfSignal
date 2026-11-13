@@ -35,7 +35,14 @@ export const api = {
 
   async uploadDataset(file: File): Promise<any> {
     const formData = new FormData();
-    formData.append('file', file);
+    // Keep benchmark-sized CSVs below the Vercel Function request limit.
+    if (file.size > 4_000_000 && file.name.endsWith('.csv') && typeof CompressionStream !== 'undefined') {
+      const stream = file.stream().pipeThrough(new CompressionStream('gzip'));
+      const compressed = await new Response(stream).blob();
+      formData.append('file', compressed, `${file.name}.gz`);
+    } else {
+      formData.append('file', file);
+    }
     const res = await fetch(`${API_BASE}/dataset/upload`, {
       method: 'POST',
       body: formData,
@@ -160,15 +167,19 @@ export const api = {
     item: number;
     model_id: string;
     horizon: number;
-  }): Promise<ForecastResponse> {
+  }, signal: AbortSignal): Promise<ForecastResponse> {
     const query = new URLSearchParams({
       store: params.store.toString(),
       item: params.item.toString(),
       model_id: params.model_id,
       horizon: params.horizon.toString(),
+      include_calendar: 'true',
     });
-    const res = await fetch(`${API_BASE}/forecast?${query.toString()}`);
-    if (!res.ok) throw new Error('Failed to generate forecast');
+    const res = await fetch(`${API_BASE}/forecast?${query.toString()}`, { cache: 'no-store', signal });
+    if (!res.ok) {
+      const error = await res.json().catch(() => null);
+      throw new Error(typeof error?.detail === 'string' ? error.detail : 'Failed to generate forecast');
+    }
     return res.json();
   },
 
@@ -261,20 +272,6 @@ export const api = {
     return res.json();
   },
 
-  // Forecast Calendar
-  async getForecastCalendar(params: { store: number; item: number; horizon?: number; model_id?: string; stock_override?: number }) {
-    const query = new URLSearchParams({
-      store: params.store.toString(),
-      item: params.item.toString(),
-    });
-    if (params.horizon) query.set('horizon', params.horizon.toString());
-    if (params.model_id) query.set('model_id', params.model_id);
-    if (params.stock_override !== undefined) query.set('stock_override', params.stock_override.toString());
-    const res = await fetch(`${API_BASE}/forecast/calendar?${query.toString()}`);
-    if (!res.ok) throw new Error('Failed to load forecast calendar');
-    return res.json();
-  },
-
   // Data Science Lab
   async getDataScienceLab(params?: { store?: number; item?: number }) {
     const query = new URLSearchParams();
@@ -298,5 +295,49 @@ export const api = {
     const res = await fetch(`${API_BASE}/reports/executive-summary${query}`);
     if (!res.ok) throw new Error('Failed to generate executive intelligence briefing');
     return res.json();
+  },
+
+  // ABC-XYZ Inventory Multi-Criteria Segmentation
+  async getAbcXyzAnalysis(store?: number): Promise<{
+    status: string;
+    store: number | null;
+    store_meta: Record<string, any>;
+    summary: {
+      total_skus: number;
+      total_revenue_inr: number;
+      abc_distribution: Record<string, any>;
+      xyz_distribution: Record<string, any>;
+    };
+    matrix_grid: Record<string, any>;
+    items: Array<any>;
+    disclaimer: string;
+  }> {
+    const query = store ? `?store=${store}` : '';
+    const res = await fetch(`${API_BASE}/inventory/abc-xyz${query}`);
+    if (!res.ok) throw new Error('Failed to load ABC-XYZ analysis');
+    return res.json();
+  },
+
+  // Direct CSV download URLs
+  getForecastCsvUrl(params: { store: number; item: number; horizon?: number; model_id?: string }): string {
+    const query = new URLSearchParams({
+      store: params.store.toString(),
+      item: params.item.toString(),
+    });
+    if (params.horizon) query.set('horizon', params.horizon.toString());
+    if (params.model_id) query.set('model_id', params.model_id);
+    return `${API_BASE}/export/forecast-csv?${query.toString()}`;
+  },
+
+  getInventoryPoCsvUrl(params: { store: number; lead_time_days?: number; target_service_level?: number }): string {
+    const query = new URLSearchParams({ store: params.store.toString() });
+    if (params.lead_time_days) query.set('lead_time_days', params.lead_time_days.toString());
+    if (params.target_service_level) query.set('target_service_level', params.target_service_level.toString());
+    return `${API_BASE}/export/inventory-po-csv?${query.toString()}`;
+  },
+
+  getAbcXyzCsvUrl(store?: number): string {
+    const query = store ? `?store=${store}` : '';
+    return `${API_BASE}/export/abc-xyz-csv${query}`;
   },
 };

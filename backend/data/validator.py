@@ -1,4 +1,4 @@
-"""Data Validator for DemandVision AI
+"""Data Validator for ShelfSignal
 Validates raw datasets according to rigorous quality checks:
 - Required column presence
 - Data type consistency

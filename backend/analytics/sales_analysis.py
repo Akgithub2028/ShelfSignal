@@ -1,4 +1,4 @@
-"""Sales Analytics Engine for DemandVision AI
+"""Sales Analytics Engine for ShelfSignal
 Computes executive metrics, sales trends, rankings, distributions, and comparisons.
 """
 

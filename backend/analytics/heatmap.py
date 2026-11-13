@@ -1,4 +1,4 @@
-"""Demand Heatmap Service for DemandVision AI
+"""Demand Heatmap Service for ShelfSignal
 Cross-tabulates multi-dimensional retail sales matrices for interactive heatmaps.
 
 Supported Heatmap Views:

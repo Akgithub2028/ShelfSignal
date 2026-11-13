@@ -1,4 +1,4 @@
-"""DemandPulse - FastAPI Main Application
+"""ShelfSignal - FastAPI Main Application
 Serves the REST API and the React production build with single-service SPA fallback.
 """
 

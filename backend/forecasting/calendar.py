@@ -1,4 +1,4 @@
-"""Forecast Calendar & Forward-Looking Risk Timeline Service for DemandVision AI
+"""Forecast Calendar & Forward-Looking Risk Timeline Service for ShelfSignal
 Generates an operational day-by-day forecast schedule highlighting demand intensity,
 high/low traffic days, and potential inventory exhaustion checkpoints.
 """
@@ -7,8 +7,7 @@ from typing import Dict, Any, List, Optional
 import pandas as pd
 import numpy as np
 
-from backend.data.loader import get_data_loader
-from backend.data.catalog import get_product, get_store
+from backend.data.catalog import get_store
 from backend.forecasting.forecast_service import get_forecast_service
 
 
@@ -31,8 +30,16 @@ def generate_forecast_calendar(
     if "error" in forecast_res:
         return {"error": forecast_res["error"], "days": []}
 
-    prod = get_product(item)
-    st = get_store(store)
+    return build_forecast_calendar(forecast_res, current_stock_override)
+
+
+def build_forecast_calendar(
+    forecast_res: Dict[str, Any], current_stock_override: Optional[int] = None
+) -> Dict[str, Any]:
+    """Build the inventory timeline from the same forecast shown in the chart."""
+    item = forecast_res["item"]
+    store = forecast_res["store"]
+    summary = forecast_res["summary"]
 
     forecast_points = forecast_res["forecast"]
     daily_preds = [p["predicted_sales"] for p in forecast_points]
@@ -98,22 +105,20 @@ def generate_forecast_calendar(
 
     return {
         "store": store,
-        "store_name": st["name"],
-        "city": st["city"],
+        "store_name": forecast_res["store_name"],
+        "city": get_store(store)["city"],
         "item": item,
-        "product_id": prod.get("product_id", f"P0{item}"),
-        "product_name": prod["name"],
-        "category": prod["category"],
-        "brand": prod["brand"],
-        "configured_price_inr": prod.get("configured_price_inr", prod["unit_price"]),
+        "product_id": forecast_res["product_id"],
+        "product_name": forecast_res["product_name"],
+        "category": forecast_res["category"],
+        "brand": forecast_res["brand"],
+        "configured_price_inr": forecast_res["configured_price_inr"],
         "model_used": forecast_res["model_name"],
-        "horizon_days": horizon_days,
+        "horizon_days": forecast_res["horizon_days"],
         "starting_stock": stock,
-        "total_forecast_units": forecast_res["summary"]["total_predicted_units"],
-        "estimated_forecast_revenue_inr": round(
-            forecast_res["summary"]["total_predicted_units"] * prod["unit_price"], 2
-        ),
-        "avg_daily_demand": forecast_res["summary"]["avg_daily_forecast"],
+        "total_forecast_units": summary["total_predicted_units"],
+        "estimated_forecast_revenue_inr": summary["predicted_revenue"],
+        "avg_daily_demand": summary["avg_daily_forecast"],
         "stockout_depletion_date": stockout_day,
         "stockout_days_from_today": stockout_day_index,
         "calendar_days": calendar_days,

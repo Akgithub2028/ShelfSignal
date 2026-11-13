@@ -1,4 +1,4 @@
-"""Inventory Recommendations Service for DemandVision AI
+"""Inventory Recommendations Service for ShelfSignal
 Generates actionable inventory guidance across stores and products using forecast calculations.
 """
 

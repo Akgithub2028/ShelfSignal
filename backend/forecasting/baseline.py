@@ -1,4 +1,4 @@
-"""Baseline and Statistical Forecasting Models for DemandVision AI
+"""Baseline and Statistical Forecasting Models for ShelfSignal
 Includes Naive, Moving Average, and Exponential Smoothing forecasters.
 """
 

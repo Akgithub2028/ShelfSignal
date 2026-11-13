@@ -1,4 +1,4 @@
-"""Statistical Anomaly Detection Service for DemandVision AI
+"""Statistical Anomaly Detection Service for ShelfSignal
 Identifies statistical outliers in daily retail sales transactions using rolling Z-scores
 and moving window confidence thresholds.
 

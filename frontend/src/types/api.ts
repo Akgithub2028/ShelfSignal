@@ -183,6 +183,7 @@ export interface ForecastResponse {
   }[];
   combined_series: any[];
   disclaimer: string;
+  calendar?: ForecastCalendarResponse;
 }
 
 export interface ModelPerformanceResult {

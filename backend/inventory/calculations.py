@@ -1,4 +1,4 @@
-"""Inventory Intelligence Calculations for DemandVision AI
+"""Inventory Intelligence Calculations for ShelfSignal
 Implements standard inventory formulas: Safety Stock, Reorder Point, and Stockout Risk.
 All formulas are documented with statistical assumptions.
 """

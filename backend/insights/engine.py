@@ -1,4 +1,4 @@
-"""AI Business Insights Engine for DemandVision AI
+"""AI Business Insights Engine for ShelfSignal
 Rule-based analytical intelligence engine extracting actionable business narratives
 from real sales data, forecasting metrics, statistical anomalies, and inventory risks.
 """
