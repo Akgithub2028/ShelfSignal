@@ -169,7 +169,6 @@ export const Topbar: React.FC<TopbarProps> = ({
           <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-cyan/10 text-xs font-bold text-brand-cyan" aria-hidden="true">AK</span>
           <div className="hidden text-left xl:block">
             <p className="text-sm font-semibold leading-tight text-ink">Aayaann Kausar</p>
-            <p className="text-xs leading-tight text-muted">Data Scientist</p>
           </div>
         </div>
       </div>
