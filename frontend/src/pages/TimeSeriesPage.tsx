@@ -83,19 +83,19 @@ export const TimeSeriesPage: React.FC<{
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-surface-card border border-surface-border rounded-xl">
-          <div className="flex items-center space-x-2 text-xs font-semibold text-slate-300">
+          <div className="flex items-center space-x-2 text-sm font-semibold text-copy">
             <Sliders className="w-4 h-4 text-brand-cyan" />
             <span>Decomposition Parameters:</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Period selector */}
-            <div className="flex items-center space-x-2 text-xs">
-              <span className="text-slate-400">Seasonal Cycle:</span>
+            <div className="flex items-center space-x-2 text-sm">
+              <span className="text-muted">Seasonal Cycle:</span>
               <select
                 value={period}
                 onChange={(e) => setPeriod(Number(e.target.value))}
-                className="bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-2.5 py-1 text-xs focus:border-brand-cyan"
+                className="bg-surface-inset text-copy border border-surface-border rounded-lg px-2.5 py-1 text-sm focus:border-brand-cyan"
               >
                 <option value={7}>7 Days (Weekly cycle)</option>
                 <option value={14}>14 Days (Bi-weekly)</option>
@@ -104,13 +104,13 @@ export const TimeSeriesPage: React.FC<{
             </div>
 
             {/* Model Type */}
-            <div className="flex items-center space-x-1.5 bg-navy-850 p-1 rounded-lg border border-surface-border text-xs">
+            <div className="flex items-center space-x-1.5 bg-surface-inset p-1 rounded-lg border border-surface-border text-sm">
               <button
                 onClick={() => setModelType('additive')}
                 className={`px-3 py-1 rounded font-medium transition-colors ${
                   modelType === 'additive'
-                    ? 'bg-brand-cyan text-navy-950 font-semibold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-brand-cyan text-on-accent font-semibold'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 Additive (Y = T + S + R)
@@ -119,8 +119,8 @@ export const TimeSeriesPage: React.FC<{
                 onClick={() => setModelType('multiplicative')}
                 className={`px-3 py-1 rounded font-medium transition-colors ${
                   modelType === 'multiplicative'
-                    ? 'bg-brand-cyan text-navy-950 font-semibold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-brand-cyan text-on-accent font-semibold'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 Multiplicative (Y = T * S * R)
@@ -152,29 +152,29 @@ export const TimeSeriesPage: React.FC<{
                   )}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white flex items-center space-x-2">
+                  <h4 className="text-sm font-bold text-ink flex items-center space-x-2">
                     <span>{data.stationarity.test_name}</span>
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-mono ${
+                      className={`text-sm px-2 py-0.5 rounded-full tabular-nums ${
                         data.stationarity.is_stationary
-                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                          ? 'bg-emerald-500/10 text-brand-emerald border border-emerald-500/30'
+                          : 'bg-amber-500/10 text-brand-amber border border-amber-500/30'
                       }`}
                     >
                       {data.stationarity.is_stationary ? 'Stationary Series' : 'Non-Stationary Series'}
                     </span>
                   </h4>
-                  <p className="text-xs text-slate-400">{data.stationarity.interpretation}</p>
+                  <p className="text-sm text-muted">{data.stationarity.interpretation}</p>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-4 text-xs font-mono">
+              <div className="flex items-center space-x-4 text-sm tabular-nums">
                 <div>
-                  <span className="text-slate-400">ADF Stat:</span>{' '}
-                  <span className="text-white font-bold">{data.stationarity.test_statistic}</span>
+                  <span className="text-muted">ADF Stat:</span>{' '}
+                  <span className="text-ink font-bold">{data.stationarity.test_statistic}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">p-value:</span>{' '}
+                  <span className="text-muted">p-value:</span>{' '}
                   <span className="text-brand-cyan font-bold">{data.stationarity.p_value}</span>
                 </div>
               </div>
@@ -186,19 +186,19 @@ export const TimeSeriesPage: React.FC<{
             {/* 1. Observed */}
             <div className="p-4 rounded-xl bg-surface-card border border-surface-border">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-200">1. Observed Sales Series (Original)</span>
-                <span className="text-[10px] text-slate-400">Last 180 Daily Observations</span>
+                <span className="text-sm font-bold text-copy">1. Observed Sales Series (Original)</span>
+                <span className="text-xs text-muted">Last 180 Daily Observations</span>
               </div>
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
-                    <YAxis tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF3" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
+                    <YAxis tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#111827', borderColor: '#1E293B', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E5EAF3', fontSize: '13px' }}
                     />
-                    <Line type="monotone" dataKey="observed" stroke="#94A3B8" strokeWidth={1.5} dot={false} />
+                    <Line type="monotone" dataKey="observed" stroke="#72809B" strokeWidth={1.5} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -207,19 +207,19 @@ export const TimeSeriesPage: React.FC<{
             {/* 2. Trend */}
             <div className="p-4 rounded-xl bg-surface-card border border-surface-border">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-brand-cyan">2. Extracted Trend Component</span>
-                <span className="text-[10px] text-slate-400">{data?.explanations.trend}</span>
+                <span className="text-sm font-bold text-brand-cyan">2. Extracted Trend Component</span>
+                <span className="text-xs text-muted">{data?.explanations.trend}</span>
               </div>
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
-                    <YAxis tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF3" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
+                    <YAxis tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#111827', borderColor: '#1E293B', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E5EAF3', fontSize: '13px' }}
                     />
-                    <Line type="monotone" dataKey="trend" stroke="#06B6D4" strokeWidth={2.2} dot={false} />
+                    <Line type="monotone" dataKey="trend" stroke="#394BE8" strokeWidth={2.2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -228,19 +228,19 @@ export const TimeSeriesPage: React.FC<{
             {/* 3. Seasonality */}
             <div className="p-4 rounded-xl bg-surface-card border border-surface-border">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-brand-emerald">3. Repeating Seasonal Component</span>
-                <span className="text-[10px] text-slate-400">{data?.explanations.seasonality}</span>
+                <span className="text-sm font-bold text-brand-emerald">3. Repeating Seasonal Component</span>
+                <span className="text-xs text-muted">{data?.explanations.seasonality}</span>
               </div>
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
-                    <YAxis tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF3" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
+                    <YAxis tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#111827', borderColor: '#1E293B', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E5EAF3', fontSize: '13px' }}
                     />
-                    <Line type="monotone" dataKey="seasonal" stroke="#10B981" strokeWidth={1.8} dot={false} />
+                    <Line type="monotone" dataKey="seasonal" stroke="#078578" strokeWidth={1.8} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -249,19 +249,19 @@ export const TimeSeriesPage: React.FC<{
             {/* 4. Residual */}
             <div className="p-4 rounded-xl bg-surface-card border border-surface-border">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-brand-purple">4. Residual Noise Component</span>
-                <span className="text-[10px] text-slate-400">{data?.explanations.residual}</span>
+                <span className="text-sm font-bold text-brand-purple">4. Residual Noise Component</span>
+                <span className="text-xs text-muted">{data?.explanations.residual}</span>
               </div>
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
-                    <YAxis tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF3" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
+                    <YAxis tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#111827', borderColor: '#1E293B', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E5EAF3', fontSize: '13px' }}
                     />
-                    <Line type="monotone" dataKey="residual" stroke="#8B5CF6" strokeWidth={1.2} dot={false} />
+                    <Line type="monotone" dataKey="residual" stroke="#7755CE" strokeWidth={1.2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -269,13 +269,13 @@ export const TimeSeriesPage: React.FC<{
           </div>
 
           {/* Autocorrelation (ACF & PACF) Analysis */}
-          <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-lg">
+          <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-panel">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
+                <h3 className="text-base font-semibold text-ink">
                   Autocorrelation (ACF) & Partial Autocorrelation (PACF)
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm text-muted">
                   Measures correlation between current demand and historical sales across daily lags (1 to 30)
                 </p>
               </div>
@@ -285,25 +285,25 @@ export const TimeSeriesPage: React.FC<{
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data?.acf_pacf ?? []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF3" vertical={false} />
                   <XAxis
                     dataKey="lag"
-                    tick={{ fill: '#94A3B8', fontSize: 10 }}
-                    stroke="#334155"
+                    tick={{ fill: '#72809B', fontSize: 12 }}
+                    stroke="#D9E2EF"
                     tickFormatter={(l) => `Lag ${l}`}
                   />
-                  <YAxis domain={[-0.3, 1.0]} tick={{ fill: '#64748B', fontSize: 10 }} stroke="#334155" />
+                  <YAxis domain={[-0.3, 1.0]} tick={{ fill: '#5C6C88', fontSize: 12 }} stroke="#D9E2EF" />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#111827', borderColor: '#1E293B', fontSize: '12px' }}
+                    contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E5EAF3', fontSize: '13px' }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                  <Bar dataKey="acf" name="Autocorrelation (ACF)" fill="#06B6D4" />
-                  <Bar dataKey="pacf" name="Partial Autocorrelation (PACF)" fill="#3B82F6" />
+                  <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '8px' }} />
+                  <Bar dataKey="acf" name="Autocorrelation (ACF)" fill="#394BE8" />
+                  <Bar dataKey="pacf" name="Partial Autocorrelation (PACF)" fill="#1681D8" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="mt-3 p-3 rounded-lg bg-navy-900 border border-surface-border/70 text-xs text-slate-400">
-              <span className="font-semibold text-slate-200">Lag 7 & Lag 14 Spikes:</span> The prominent spikes at multiples of 7 lags statistically confirm weekly retail seasonality cycles, justifying our 7-day lagged features in the XGBoost forecasting model.
+            <div className="mt-3 p-3 rounded-lg bg-canvas border border-surface-border/70 text-sm text-muted">
+              <span className="font-semibold text-copy">Lag 7 & Lag 14 Spikes:</span> The prominent spikes at multiples of 7 lags statistically confirm weekly retail seasonality cycles, justifying our 7-day lagged features in the XGBoost forecasting model.
             </div>
           </div>
         </>

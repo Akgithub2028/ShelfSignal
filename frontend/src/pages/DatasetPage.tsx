@@ -62,31 +62,31 @@ export const DatasetPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-panel flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center space-x-3.5">
           <div
             className={`p-3 rounded-xl border ${
               status?.dataset_available
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                ? 'bg-emerald-500/10 text-brand-emerald border-emerald-500/30'
+                : 'bg-amber-500/10 text-brand-amber border-amber-500/30'
             }`}
           >
             <Database className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white flex items-center space-x-2">
+            <h3 className="text-base font-bold text-ink flex items-center space-x-2">
               <span>Kaggle Store Item Demand Forecasting Dataset</span>
               <span
-                className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                className={`text-xs tabular-nums px-2 py-0.5 rounded-full border ${
                   status?.dataset_available
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                    ? 'bg-emerald-500/15 text-brand-emerald border-emerald-500/30'
+                    : 'bg-amber-500/15 text-brand-amber border-amber-500/30'
                 }`}
               >
                 {status?.dataset_available ? 'Verified & Loaded' : 'Missing Dataset'}
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-sm text-muted">
               Daily historical sales records spanning 10 retail stores and 50 unique consumer product SKUs.
             </p>
           </div>
@@ -96,7 +96,7 @@ export const DatasetPage: React.FC = () => {
           href={'https://www.kaggle.com/competitions/demand-forecasting-kernels-only/data'}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-navy-850 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-surface-border transition-colors"
+          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-surface-inset hover:bg-surface-hover text-sm font-semibold text-copy border border-surface-border transition-colors"
         >
           <span>View on Kaggle</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -144,22 +144,22 @@ export const DatasetPage: React.FC = () => {
           </div>
 
           {/* Dataset Upload Area */}
-          <div className="p-6 rounded-xl bg-surface-card border border-surface-border shadow-lg">
-            <h3 className="text-sm font-bold text-white mb-1">Local CSV Dataset Import</h3>
-            <p className="text-xs text-slate-400 mb-4">
+          <div className="p-6 rounded-xl bg-surface-card border border-surface-border shadow-panel">
+            <h3 className="text-sm font-bold text-ink mb-1">Local CSV Dataset Import</h3>
+            <p className="text-sm text-muted mb-4">
               Upload a valid <code className="text-brand-cyan">train.csv</code> file. The engine will validate column headers, verify non-negative sales, sort chronologically, and regenerate precomputed summaries.
             </p>
 
-            <div className="border-2 border-dashed border-surface-border hover:border-brand-cyan rounded-xl p-8 text-center bg-navy-950/40 transition-colors">
-              <Upload className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-              <p className="text-xs font-semibold text-slate-200 mb-1">
+            <div className="border-2 border-dashed border-surface-border hover:border-brand-cyan rounded-xl p-8 text-center bg-surface-card/40 transition-colors">
+              <Upload className="w-10 h-10 text-muted mx-auto mb-3" />
+              <p className="text-sm font-semibold text-copy mb-1">
                 Drag and drop your retail CSV file here, or click to browse
               </p>
-              <p className="text-[11px] text-slate-400 mb-4">
-                Expected columns: <code className="text-slate-300">date, store, item, sales</code>
+              <p className="text-xs text-muted mb-4">
+                Expected columns: <code className="text-copy">date, store, item, sales</code>
               </p>
 
-              <label className="inline-block px-4 py-2 bg-brand-cyan hover:bg-cyan-400 text-navy-950 font-bold text-xs rounded-lg cursor-pointer transition-colors shadow-md">
+              <label className="inline-block px-4 py-2 bg-brand-cyan hover:bg-[#293AC1] text-on-accent font-bold text-sm rounded-lg cursor-pointer transition-colors shadow-panel">
                 <span>{isUploading ? 'Processing...' : 'Select CSV File'}</span>
                 <input
                   type="file"
@@ -171,7 +171,7 @@ export const DatasetPage: React.FC = () => {
               </label>
 
               {uploadMessage && (
-                <p className="mt-3 text-xs text-brand-cyan font-mono animate-pulse">
+                <p className="mt-3 text-sm text-brand-cyan tabular-nums animate-pulse">
                   {uploadMessage}
                 </p>
               )}
@@ -180,22 +180,22 @@ export const DatasetPage: React.FC = () => {
 
           {/* Data Quality Report Card */}
           {qualityReport && (
-            <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-lg space-y-4">
+            <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-panel space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-surface-border">
                 <div className="flex items-center space-x-2">
                   <ShieldCheck className="w-5 h-5 text-brand-emerald" />
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-ink">
                     Automated Data Integrity & Quality Audit
                   </h3>
                 </div>
-                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span className="text-sm tabular-nums px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-brand-emerald border border-emerald-500/30">
                   Integrity Verified: 100%
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-                <div className="p-3 rounded-lg bg-navy-900 border border-surface-border">
-                  <span className="text-slate-400">Missing Values:</span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm tabular-nums">
+                <div className="p-3 rounded-lg bg-canvas border border-surface-border">
+                  <span className="text-muted">Missing Values:</span>
                   <p className="text-base font-bold text-brand-emerald mt-1">
                     {Object.values(qualityReport.missing_values || {}).reduce(
                       (a: any, b: any) => a + b,
@@ -205,15 +205,15 @@ export const DatasetPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-navy-900 border border-surface-border">
-                  <span className="text-slate-400">Duplicate Rows:</span>
+                <div className="p-3 rounded-lg bg-canvas border border-surface-border">
+                  <span className="text-muted">Duplicate Rows:</span>
                   <p className="text-base font-bold text-brand-emerald mt-1">
                     {qualityReport.duplicate_count} (0.0%)
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-navy-900 border border-surface-border">
-                  <span className="text-slate-400">Sales Mean / Median:</span>
+                <div className="p-3 rounded-lg bg-canvas border border-surface-border">
+                  <span className="text-muted">Sales Mean / Median:</span>
                   <p className="text-base font-bold text-brand-cyan mt-1">
                     {qualityReport.sales_summary?.mean} / {qualityReport.sales_summary?.median}
                   </p>

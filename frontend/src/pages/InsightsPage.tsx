@@ -50,23 +50,23 @@ export const InsightsPage: React.FC<{
       case 'high':
         return {
           border: 'border-rose-500/30',
-          badge: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
+          badge: 'bg-rose-500/10 text-brand-rose border-rose-500/30',
           icon: AlertTriangle,
-          iconColor: 'text-rose-400',
+          iconColor: 'text-brand-rose',
         };
       case 'medium':
         return {
           border: 'border-amber-500/30',
-          badge: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+          badge: 'bg-amber-500/10 text-brand-amber border-amber-500/30',
           icon: AlertTriangle,
-          iconColor: 'text-amber-400',
+          iconColor: 'text-brand-amber',
         };
       case 'positive':
         return {
           border: 'border-emerald-500/30',
-          badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+          badge: 'bg-emerald-500/10 text-brand-emerald border-emerald-500/30',
           icon: CheckCircle2,
-          iconColor: 'text-emerald-400',
+          iconColor: 'text-brand-emerald',
         };
       case 'info':
       default:
@@ -91,30 +91,21 @@ export const InsightsPage: React.FC<{
         isLoading={isLoading}
       />
 
-      {/* AI Intelligence Header Banner */}
-      <div className="p-5 rounded-xl bg-gradient-to-r from-brand-cyan/15 via-surface-card to-brand-purple/15 border border-brand-cyan/30 flex items-center justify-between">
-        <div className="flex items-center space-x-3.5">
-          <div className="p-3 rounded-xl bg-brand-cyan/20 border border-brand-cyan/30 text-brand-cyan shadow-md">
-            <Sparkles className="w-6 h-6" />
+      <section className="workspace-panel flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-cyan/10 text-brand-cyan">
+            <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white flex items-center space-x-2">
-              <span>Automated Rule-Based Decision Intelligence</span>
-              <span className="text-[10px] bg-brand-cyan/20 text-brand-cyan px-2 py-0.5 rounded-full font-mono uppercase">
-                Active Engine
-              </span>
-            </h3>
-            <p className="text-xs text-slate-400">
-              Grounded mathematical observations extracted directly from historical trends, seasonality, and model evaluations.
-            </p>
+            <h2 className="text-base font-semibold text-ink">Rule-based insights</h2>
+            <p className="text-sm text-muted">Based on sales trends, seasonality, and model evaluations.</p>
           </div>
         </div>
-
-        <div className="hidden sm:block text-right font-mono text-xs">
-          <span className="text-slate-400">Total Extracted:</span>
-          <p className="text-xl font-bold text-white">{insights.length} Insights</p>
+        <div className="flex items-baseline gap-2 text-sm tabular-nums">
+          <span className="text-muted">Total extracted</span>
+          <span className="font-bold text-ink">{insights.length}</span>
         </div>
-      </div>
+      </section>
 
       {isLoading ? (
         <LoadingSkeleton rows={4} height="h-32" />
@@ -127,43 +118,43 @@ export const InsightsPage: React.FC<{
             return (
               <div
                 key={insight.id}
-                className={`p-5 rounded-xl bg-surface-card border ${style.border} shadow-lg hover:border-slate-600 transition-all flex flex-col justify-between space-y-4`}
+                className={`p-5 rounded-xl bg-surface-card border ${style.border} shadow-panel hover:border-surface-border transition-all flex flex-col justify-between space-y-4`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                    <span className="text-sm font-semibold text-muted uppercase tracking-wider">
                       {insight.category}
                     </span>
                     <span
-                      className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${style.badge}`}
+                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${style.badge}`}
                     >
                       {insight.severity} Priority
                     </span>
                   </div>
 
                   <div className="flex items-start space-x-3 mb-3">
-                    <div className="p-1.5 rounded-lg bg-navy-900 border border-surface-border mt-0.5">
+                    <div className="p-1.5 rounded-lg bg-canvas border border-surface-border mt-0.5">
                       <IconComponent className={`w-4 h-4 ${style.iconColor}`} />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white tracking-tight">
+                      <h4 className="text-sm font-bold text-ink tracking-tight">
                         {insight.title}
                       </h4>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-muted mt-1.5 leading-relaxed">
                         {insight.explanation}
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-navy-900 border border-surface-border flex items-center justify-between text-xs font-mono">
-                    <span className="text-slate-400">Target: {insight.target_entity}</span>
+                  <div className="p-2.5 rounded-lg bg-canvas border border-surface-border flex items-center justify-between text-sm tabular-nums">
+                    <span className="text-muted">Target: {insight.target_entity}</span>
                     <span className="text-brand-cyan font-bold">{insight.supporting_metric}</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-surface-border flex items-start space-x-2 text-xs">
+                <div className="pt-3 border-t border-surface-border flex items-start space-x-2 text-sm">
                   <ArrowRight className="w-4 h-4 text-brand-emerald shrink-0 mt-0.5" />
-                  <p className="text-slate-300">
+                  <p className="text-copy">
                     <strong className="text-brand-emerald font-semibold">Recommended Action: </strong>
                     {insight.actionable_recommendation}
                   </p>

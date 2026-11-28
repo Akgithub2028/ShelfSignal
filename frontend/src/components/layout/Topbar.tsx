@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
 import {
   Bell,
-  Search,
   Database,
-  User,
   Menu,
-  CheckCircle2,
-  AlertTriangle,
-  ExternalLink,
-  PanelLeftClose,
   PanelLeftOpen,
   FileDown,
   Loader2,
@@ -16,30 +10,32 @@ import {
 import { api } from '../../services/api';
 
 interface TopbarProps {
-  title: string;
-  subtitle?: string;
+  section?: string;
   datasetAvailable: boolean;
   onOpenDataset: () => void;
   onToggleMobileMenu?: () => void;
+  mobileMenuOpen: boolean;
   sidebarHidden?: boolean;
   onToggleSidebar?: () => void;
 }
 
 export const Topbar: React.FC<TopbarProps> = ({
-  title,
-  subtitle,
+  section,
   datasetAvailable,
   onOpenDataset,
   onToggleMobileMenu,
+  mobileMenuOpen,
   sidebarHidden,
   onToggleSidebar,
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const downloadExecutiveBrief = async () => {
     try {
       setIsExporting(true);
+      setExportError(null);
       const res = await api.getExecutiveSummaryReport();
       const blob = new Blob([res.markdown_report], { type: 'text/markdown;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -50,8 +46,8 @@ export const Topbar: React.FC<TopbarProps> = ({
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Failed to export executive summary:', err);
+    } catch {
+      setExportError('The executive brief could not be downloaded. Try again.');
     } finally {
       setIsExporting(false);
     }
@@ -82,129 +78,102 @@ export const Topbar: React.FC<TopbarProps> = ({
   ];
 
   return (
-    <header className="h-16 bg-navy-950/80 backdrop-blur-md border-b border-surface-border sticky top-0 z-20 px-4 lg:px-8 flex items-center justify-between">
-      {/* Left: Nav Toggle & Page Title */}
-      <div className="flex items-center space-x-3">
-        {onToggleSidebar && (
+    <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-2 border-b border-surface-border bg-surface-card/95 px-4 backdrop-blur sm:px-7 xl:px-9">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        {sidebarHidden && onToggleSidebar && (
           <button
+            type="button"
             onClick={onToggleSidebar}
-            title={sidebarHidden ? "Show Navigation Bar (Expand)" : "Hide Navigation Bar (Full Width Screen)"}
-            className="hidden lg:flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-surface-card hover:bg-slate-800 border border-surface-border rounded-lg transition shadow-sm"
+            aria-label="Show navigation"
+            title="Show navigation"
+            className="workspace-button hidden w-10 px-0 lg:inline-flex"
           >
-            {sidebarHidden ? (
-              <>
-                <PanelLeftOpen className="w-4 h-4 text-brand-cyan" />
-                <span className="text-[11px]">Show Nav</span>
-              </>
-            ) : (
-              <>
-                <PanelLeftClose className="w-4 h-4 text-slate-400" />
-                <span className="text-[11px]">Hide Nav</span>
-              </>
-            )}
+            <PanelLeftOpen className="h-[18px] w-[18px]" />
           </button>
         )}
-
         {onToggleMobileMenu && (
           <button
+            type="button"
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 text-slate-400 hover:text-white bg-surface-card border border-surface-border rounded-lg"
+            aria-label="Open navigation"
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}
+            className="workspace-button w-10 px-0 lg:hidden"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="h-[18px] w-[18px]" />
           </button>
         )}
-        <div>
-          <h2 className="text-base font-bold text-white tracking-tight">{title}</h2>
-          {subtitle && <p className="text-xs text-slate-400 hidden sm:block">{subtitle}</p>}
+        <span className="truncate text-sm font-semibold text-ink sm:hidden">ShelfSignal</span>
+        <div className="hidden items-center gap-2 whitespace-nowrap text-sm sm:flex">
+          <span className="text-muted">Workspace</span>
+          <span aria-hidden="true" className="text-muted">/</span>
+          <span className="font-semibold text-ink">{section}</span>
         </div>
       </div>
 
-      {/* Right Action Icons & Controls */}
-      <div className="flex items-center space-x-3">
-        {/* Executive Intelligence Briefing Download Button */}
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <button
+          type="button"
+          onClick={onOpenDataset}
+          className="workspace-button border-transparent px-2 sm:px-2.5"
+          title="Open dataset management"
+          aria-label={datasetAvailable ? 'Dataset ready. Open dataset management' : 'Dataset setup required. Open dataset management'}
+        >
+          <Database className={`h-4 w-4 ${datasetAvailable ? 'text-brand-emerald' : 'text-brand-amber'}`} />
+          <span className="hidden md:inline">{datasetAvailable ? 'Dataset ready' : 'Dataset setup'}</span>
+        </button>
+        <button
+          type="button"
           onClick={downloadExecutiveBrief}
           disabled={isExporting}
-          className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-brand-blue/20 to-brand-cyan/20 text-brand-cyan border border-brand-cyan/30 hover:border-brand-cyan hover:bg-brand-cyan/20 transition-all shadow-sm"
-          title="Download comprehensive Markdown Executive Briefing with KPIs and model insights"
+          className="workspace-button border-brand-cyan bg-brand-cyan px-2.5 text-white hover:border-[#293AC1] hover:bg-[#293AC1] sm:px-3"
+          aria-label="Download executive brief"
+          title="Download executive brief"
         >
-          {isExporting ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <FileDown className="w-3.5 h-3.5 text-brand-cyan" />
-          )}
-          <span>Executive Brief</span>
+          {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+          <span className="hidden sm:inline">Executive Brief</span>
         </button>
 
-        {/* Dataset Status Pill */}
-        <button
-          onClick={onOpenDataset}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-            datasetAvailable
-              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-              : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
-          }`}
-          title="Click to view dataset management"
-        >
-          <Database className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">
-            {datasetAvailable ? 'Kaggle Store-Demand Active' : 'Setup Required'}
-          </span>
-          <span className="md:hidden">{datasetAvailable ? 'Active' : 'Setup'}</span>
-        </button>
-
-        {/* Notification Bell */}
-        <div className="relative">
+        <div className="sm:relative">
           <button
+            type="button"
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 text-slate-300 hover:text-white bg-surface-card hover:bg-surface-hover border border-surface-border rounded-xl transition-colors relative"
+            onKeyDown={(event) => { if (event.key === 'Escape') setShowNotifications(false); }}
+            className={`workspace-button w-10 px-0 ${showNotifications ? 'bg-surface-hover text-brand-cyan' : ''}`}
+            aria-label="Notifications & Insights"
+            aria-expanded={showNotifications}
             title="Notifications & Insights"
           >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-brand-cyan rounded-full animate-ping" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-brand-cyan rounded-full" />
+            <Bell className="h-[17px] w-[17px]" />
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-surface-card border border-surface-border rounded-xl shadow-2xl p-4 z-50">
-              <div className="flex items-center justify-between pb-3 border-b border-surface-border mb-3">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Real-time Alerts & Insights
-                </span>
-                <span className="text-[10px] bg-brand-cyan/10 text-brand-cyan px-2 py-0.5 rounded-full font-mono">
-                  3 New
-                </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    className="p-2.5 rounded-lg bg-navy-900 border border-surface-border/60 text-xs hover:border-slate-600 transition-colors"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-semibold text-slate-200">{n.title}</span>
-                      <span className="text-[10px] text-slate-400">{n.time}</span>
+            <section aria-label="Notifications" className="workspace-panel absolute right-3 top-[64px] z-50 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden shadow-xl sm:right-0 sm:top-12">
+              <h2 className="border-b border-surface-border px-4 py-3 text-base font-semibold">Demo alerts</h2>
+              <ul className="divide-y divide-surface-border">
+                {notifications.map(({ id, title, time, desc, type }) => (
+                  <li key={id} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className={`text-sm font-semibold ${type === 'warning' ? 'text-brand-amber' : 'text-ink'}`}>{title}</p>
+                      <span className="shrink-0 text-xs text-muted">{time}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">{n.desc}</p>
-                  </div>
+                    <p className="mt-1 text-sm leading-snug text-muted">{desc}</p>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            </section>
           )}
         </div>
 
-        {/* Recruiter / User Profile Badge */}
-        <div className="flex items-center space-x-2 pl-2 border-l border-surface-border">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-blue to-brand-cyan flex items-center justify-center font-bold text-navy-950 text-xs shadow-md">
-            AK
-          </div>
-          <div className="hidden lg:block text-left text-xs">
-            <p className="font-semibold text-white leading-tight">Aayaann Kausar</p>
-            <p className="text-[10px] text-brand-cyan font-mono leading-tight">Data Scientist</p>
+        <div className="ml-1 flex items-center gap-2 border-l border-surface-border pl-2 sm:pl-3.5">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-cyan/10 text-xs font-bold text-brand-cyan" aria-hidden="true">AK</span>
+          <div className="hidden text-left xl:block">
+            <p className="text-sm font-semibold leading-tight text-ink">Aayaann Kausar</p>
+            <p className="text-xs leading-tight text-muted">Data Scientist</p>
           </div>
         </div>
       </div>
+      {exportError && <p role="alert" className="workspace-panel absolute right-4 top-[72px] max-w-[calc(100vw-2rem)] p-3 text-sm text-brand-rose">{exportError}</p>}
     </header>
   );
 };

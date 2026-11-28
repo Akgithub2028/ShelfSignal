@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sidebar, NavTab } from './Sidebar';
+import { Sidebar, NavTab, navGroups } from './Sidebar';
 import { Topbar } from './Topbar';
 
 interface LayoutProps {
@@ -13,55 +13,55 @@ interface LayoutProps {
 const tabTitles: Record<NavTab, { title: string; subtitle: string }> = {
   overview: {
     title: 'Executive Overview',
-    subtitle: 'High-level retail performance KPIs, sales growth, and store benchmarks',
+    subtitle: 'Sales, store performance, and product demand across your retail network.',
   },
   sales: {
-    title: 'Sales Analytics Workspace',
-    subtitle: 'Deep-dive product rankings, seasonality patterns, and volume distributions',
+    title: 'Sales Analytics',
+    subtitle: 'Explore product rankings, sales patterns, and demand variability.',
   },
   timeseries: {
     title: 'Time-Series Explorer',
-    subtitle: 'Decomposition (Trend, Seasonality, Residuals), rolling metrics, and ACF/PACF',
+    subtitle: 'Explore trend, seasonality, residuals, and autocorrelation.',
   },
   forecasting: {
     title: 'Demand Forecasting Lab',
-    subtitle: 'Multi-model probabilistic forecasting with prediction intervals & 30-day calendar',
+    subtitle: 'Compare demand forecasts, prediction intervals, and the daily stock outlook.',
   },
   simulation: {
-    title: 'What-If Demand & Inventory Simulation Lab',
-    subtitle: 'Interactive stress testing: demand shocks, lead times, service levels, and price deltas',
+    title: 'What-If Simulation',
+    subtitle: 'Test how demand, supplier lead times, and price changes affect inventory.',
   },
   heatmap: {
-    title: 'Demand Velocity Heatmap Explorer',
-    subtitle: 'Multidimensional cross-tabulation: Products × Stores, Seasonality, and Regional Volume',
+    title: 'Demand Heatmap',
+    subtitle: 'Compare demand by product, store, weekday, and month.',
   },
   inventory: {
-    title: 'Inventory Intelligence & ROP Optimization',
-    subtitle: 'Safety stock, reorder point calculations, and stockout mitigation purchase orders',
+    title: 'Inventory Intelligence',
+    subtitle: 'Calculate safety stock, reorder points, and suggested purchase orders.',
   },
   catalog: {
-    title: 'Indian Retail Product Catalog & Pricing',
-    subtitle: '100 FMCG SKUs, forecast availability mappings, and configurable INR (₹) demonstration prices',
+    title: 'Product Catalog & Pricing',
+    subtitle: 'Explore 100 Indian retail products, forecast coverage, and editable demo prices.',
   },
   datascience: {
-    title: 'Data Science & ML Engineering Lab',
-    subtitle: 'Mathematical rigor: Data Quality Audit, Chronological Walk-Forward Validation & XGBoost Feature Importance',
+    title: 'Data Science Lab',
+    subtitle: 'Inspect data quality, validation methodology, and XGBoost features.',
   },
   models: {
-    title: 'Model Performance Center',
-    subtitle: 'Chronological walk-forward validation leaderboard and residual distribution',
+    title: 'Model Performance',
+    subtitle: 'Compare holdout accuracy, forecast error, and model residuals.',
   },
   insights: {
-    title: 'AI Business Insights Engine',
-    subtitle: 'Real-data grounded business intelligence signals and tactical recommendations',
+    title: 'Business Insights',
+    subtitle: 'Review changes in demand, inventory risk, and recommended actions.',
   },
   dataset: {
-    title: 'Dataset Management & Setup',
-    subtitle: 'Data validation metrics, quality reports, and Kaggle dataset upload',
+    title: 'Dataset Management',
+    subtitle: 'Review data quality and import a replacement sales dataset.',
   },
   about: {
     title: 'About ShelfSignal',
-    subtitle: 'Architectural documentation, time-series methodology, and interview preparation guide',
+    subtitle: 'Review the architecture, forecasting methodology, and project documentation.',
   },
 };
 
@@ -75,10 +75,12 @@ export const Layout: React.FC<LayoutProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const current = tabTitles[activeTab];
+  const group = navGroups.find(({ items }) => items.some(({ id }) => id === activeTab))?.label;
 
   // Productivity Keyboard Shortcut: Press '[' or 'Ctrl+B' to toggle navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
       const tag = (e.target as HTMLElement)?.tagName;
       if (
         (e.key === '[' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) ||
@@ -92,11 +94,14 @@ export const Layout: React.FC<LayoutProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
+
   return (
-    <div className="flex min-h-screen bg-navy-900 text-slate-100">
-      {/* Desktop Sidebar (Hideable) */}
+    <div className="flex min-h-screen bg-canvas text-ink">
       {!sidebarHidden && (
-        <div className="hidden lg:block transition-all duration-300">
+        <div className="hidden shrink-0 lg:block">
           <Sidebar
             activeTab={activeTab}
             onTabChange={onTabChange}
@@ -107,14 +112,15 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       )}
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+        <div id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Workspace navigation" className="fixed inset-0 z-50 flex lg:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation overlay"
+            className="absolute inset-0 bg-ink/35"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-64 bg-navy-950">
+          <div className="relative shadow-xl">
             <Sidebar
               activeTab={activeTab}
               onTabChange={(tab) => {
@@ -123,27 +129,31 @@ export const Layout: React.FC<LayoutProps> = ({
               }}
               datasetAvailable={datasetAvailable}
               totalRecords={totalRecords}
+              onCloseDrawer={() => setMobileMenuOpen(false)}
             />
           </div>
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="min-w-0 flex-1">
         <Topbar
-          title={current.title}
-          subtitle={current.subtitle}
+          section={group}
           datasetAvailable={datasetAvailable}
           onOpenDataset={() => onTabChange('dataset')}
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
+          mobileMenuOpen={mobileMenuOpen}
           sidebarHidden={sidebarHidden}
           onToggleSidebar={() => setSidebarHidden(!sidebarHidden)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto space-y-6">
-            {children}
+        <main className="mx-auto w-full min-w-0 max-w-[1520px] px-4 pb-10 pt-6 sm:px-7 sm:pt-7 xl:px-9">
+          <div className="mb-5 sm:mb-6">
+            <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.045em] text-ink sm:text-[40px]">
+              {current.title}
+            </h1>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{current.subtitle}</p>
           </div>
+          {children}
         </main>
       </div>
     </div>

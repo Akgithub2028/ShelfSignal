@@ -42,76 +42,58 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   storeRegistry,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-surface-card border border-surface-border rounded-xl shadow-md">
-      <div className="flex items-center space-x-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-        <SlidersHorizontal className="w-4 h-4 text-brand-cyan" />
-        <span>Enterprise Filters</span>
+    <div className="workspace-panel grid grid-cols-2 items-end gap-x-3 gap-y-2.5 px-3 py-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:px-4">
+      <div className="order-1 flex min-w-0 items-center gap-2 self-center pr-1 text-sm font-semibold text-ink">
+        <SlidersHorizontal className="h-4 w-4 shrink-0 text-brand-cyan" />
+        Filters
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Store Selector */}
-        <div className="flex items-center space-x-2">
-          <label className="text-xs text-slate-400 flex items-center">
-            <Store className="w-3.5 h-3.5 mr-1 text-slate-400" />
-            Location:
-          </label>
+      <label className="order-3 flex min-w-0 flex-col gap-1 sm:order-2 sm:flex-row sm:items-center sm:gap-2">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted">
+          <Store className="h-4 w-4" /> Location
+        </span>
+        <select
+          aria-label="Location"
+          value={selectedStore ?? ''}
+          onChange={(e) => onStoreChange(e.target.value ? Number(e.target.value) : undefined)}
+          className="workspace-control w-full sm:w-auto sm:max-w-[220px]"
+        >
+          <option value="">All stores</option>
+          {storeOptions.map((store) => {
+            const info = storeRegistry?.find((entry) => entry.store_id === store);
+            const label = info ? (info.short_name || info.city || info.name) : (DEFAULT_INDIAN_STORES[store] || `Store ${store}`);
+            return <option key={store} value={store}>{label}</option>;
+          })}
+        </select>
+      </label>
+
+      {showItemFilter && (
+        <label className="order-3 flex min-w-0 flex-col gap-1 sm:order-2 sm:flex-row sm:items-center sm:gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted">
+            <Package className="h-4 w-4" /> Product
+          </span>
           <select
-            value={selectedStore ?? ''}
-            onChange={(e) => onStoreChange(e.target.value ? Number(e.target.value) : undefined)}
-            className="bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-brand-cyan hover:border-slate-600 transition-colors max-w-[210px] truncate"
+            aria-label="Product"
+            value={selectedItem ?? ''}
+            onChange={(e) => onItemChange(e.target.value ? Number(e.target.value) : undefined)}
+            className="workspace-control w-full sm:w-auto sm:max-w-[240px]"
           >
-            <option value="">All Stores (National Chain)</option>
-            {storeOptions.map((st) => {
-              const info = storeRegistry?.find((s) => s.store_id === st);
-              const label = info ? `${st}. ${info.short_name || info.city || info.name}` : (DEFAULT_INDIAN_STORES[st] || `Store ${st}`);
-              return (
-                <option key={st} value={st}>
-                  {label}
-                </option>
-              );
+            <option value="">All products</option>
+            {itemOptions.map((item) => {
+              const product = productCatalog?.find((entry) => entry.item_id === item);
+              const label = product ? `#${item} · ${product.name}` : `Item #${item}`;
+              return <option key={item} value={item}>{label}</option>;
             })}
           </select>
-        </div>
+        </label>
+      )}
 
-        {/* Item Selector */}
-        {showItemFilter && (
-          <div className="flex items-center space-x-2">
-            <label className="text-xs text-slate-400 flex items-center">
-              <Package className="w-3.5 h-3.5 mr-1 text-slate-400" />
-              Product SKU:
-            </label>
-            <select
-              value={selectedItem ?? ''}
-              onChange={(e) => onItemChange(e.target.value ? Number(e.target.value) : undefined)}
-              className="bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-brand-cyan hover:border-slate-600 transition-colors max-w-[250px] truncate"
-            >
-              <option value="">All SKUs (Aggregated)</option>
-              {itemOptions.map((it) => {
-                const prod = productCatalog?.find((p) => p.item_id === it);
-                const label = prod ? `#${it} • ${prod.name}` : `Item #${it}`;
-                return (
-                  <option key={it} value={it}>
-                    {label}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        )}
-
-        {/* Refresh button */}
-        {onRefresh && (
-          <button
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="flex items-center space-x-1.5 bg-surface-hover hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-surface-border transition-all active:scale-95 disabled:opacity-50"
-            title="Refresh Data Calculations"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-brand-cyan' : ''}`} />
-            <span>Refresh</span>
-          </button>
-        )}
-      </div>
+      {onRefresh && (
+        <button type="button" onClick={onRefresh} disabled={isLoading} className="workspace-button order-2 h-8 justify-self-end sm:order-3 sm:ml-auto sm:h-10">
+          <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin text-brand-cyan' : 'text-muted'}`} />
+          Refresh
+        </button>
+      )}
     </div>
   );
 };

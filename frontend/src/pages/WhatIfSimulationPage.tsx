@@ -125,30 +125,13 @@ export const WhatIfSimulationPage: React.FC<{
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="p-4 rounded-xl bg-gradient-to-r from-navy-900 via-navy-850 to-slate-900 border border-brand-cyan/20 shadow-xl flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center space-x-2">
-            <Sliders className="w-5 h-5 text-brand-cyan" />
-            <h2 className="text-base font-bold text-white tracking-wide">
-              Executive What-If Simulation Sandbox
-            </h2>
-          </div>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Dynamically model demand surges, supplier lead time bottlenecks, and price sensitivity against configured inventory.
-          </p>
-        </div>
-        <div className="text-[11px] font-mono text-slate-400 bg-navy-950 px-3 py-1.5 rounded-lg border border-surface-border">
-          * Estimated based on configured demo prices
-        </div>
-      </div>
-
       {/* Preset Scenario Buttons */}
-      <div className="p-4 rounded-xl bg-surface-card border border-surface-border shadow-md space-y-3">
-        <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
-          Preset Scenario Quick-Triggers
-        </span>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+      <div className="p-4 rounded-xl bg-surface-card border border-surface-border shadow-panel space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-ink">Scenario presets</h2>
+          <p className="text-xs text-muted">Estimates use configured demo prices.</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm">
           <button
             onClick={() => {
               setDemandShockPct(0);
@@ -156,12 +139,12 @@ export const WhatIfSimulationPage: React.FC<{
             }}
             className={`p-2.5 rounded-lg border text-left font-medium transition-all ${
               demandShockPct === 0 && leadTimeDays === 7
-                ? 'bg-slate-700 border-slate-500 text-white shadow'
-                : 'bg-navy-900 border-surface-border text-slate-300 hover:border-slate-600'
+                ? 'bg-surface-hover border-surface-border text-ink shadow'
+                : 'bg-canvas border-surface-border text-copy hover:border-surface-border'
             }`}
           >
             <span className="font-bold block">Base Scenario (0%)</span>
-            <span className="text-[10px] text-slate-400">Normal operations, 7d lead time</span>
+            <span className="text-xs text-muted">Normal operations, 7d lead time</span>
           </button>
 
           <button
@@ -172,11 +155,11 @@ export const WhatIfSimulationPage: React.FC<{
             className={`p-2.5 rounded-lg border text-left font-medium transition-all ${
               demandShockPct === 10
                 ? 'bg-brand-cyan/20 border-brand-cyan text-brand-cyan shadow'
-                : 'bg-navy-900 border-surface-border text-slate-300 hover:border-slate-600'
+                : 'bg-canvas border-surface-border text-copy hover:border-surface-border'
             }`}
           >
-            <span className="font-bold block text-cyan-400">Demand Increase +10%</span>
-            <span className="text-[10px] text-slate-400">Mild promotional surge</span>
+            <span className="font-bold block text-brand-cyan">Demand Increase +10%</span>
+            <span className="text-xs text-muted">Mild promotional surge</span>
           </button>
 
           <button
@@ -186,12 +169,12 @@ export const WhatIfSimulationPage: React.FC<{
             }}
             className={`p-2.5 rounded-lg border text-left font-medium transition-all ${
               demandShockPct === 20
-                ? 'bg-amber-500/20 border-amber-500 text-amber-400 shadow'
-                : 'bg-navy-900 border-surface-border text-slate-300 hover:border-slate-600'
+                ? 'bg-amber-500/20 border-amber-500 text-brand-amber shadow'
+                : 'bg-canvas border-surface-border text-copy hover:border-surface-border'
             }`}
           >
-            <span className="font-bold block text-amber-400">Demand Increase +20%</span>
-            <span className="text-[10px] text-slate-400">Heavy promotion + 3d customs delay</span>
+            <span className="font-bold block text-brand-amber">Demand Increase +20%</span>
+            <span className="text-xs text-muted">Heavy promotion + 3d customs delay</span>
           </button>
 
           <button
@@ -201,12 +184,12 @@ export const WhatIfSimulationPage: React.FC<{
             }}
             className={`p-2.5 rounded-lg border text-left font-medium transition-all ${
               demandShockPct === -10
-                ? 'bg-rose-500/20 border-rose-500 text-rose-400 shadow'
-                : 'bg-navy-900 border-surface-border text-slate-300 hover:border-slate-600'
+                ? 'bg-rose-500/20 border-rose-500 text-brand-rose shadow'
+                : 'bg-canvas border-surface-border text-copy hover:border-surface-border'
             }`}
           >
-            <span className="font-bold block text-rose-400">Demand Decrease -10%</span>
-            <span className="text-[10px] text-slate-400">Seasonal post-holiday lull</span>
+            <span className="font-bold block text-brand-rose">Demand Decrease -10%</span>
+            <span className="text-xs text-muted">Seasonal post-holiday lull</span>
           </button>
         </div>
       </div>
@@ -214,12 +197,12 @@ export const WhatIfSimulationPage: React.FC<{
       {/* Interactive Sliders & Parameter Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Interactive Parameter Controls */}
-        <div className="lg:col-span-2 p-5 rounded-xl bg-surface-card border border-surface-border shadow-lg space-y-5">
+        <div className="lg:col-span-2 p-5 rounded-xl bg-surface-card border border-surface-border shadow-panel space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-            <span className="text-xs font-bold text-white uppercase tracking-wider">
+            <span className="text-sm font-bold text-ink uppercase tracking-wider">
               Simulation Inputs & Assumptions
             </span>
-            <span className="text-[11px] text-brand-cyan font-mono">
+            <span className="text-xs text-brand-cyan tabular-nums">
               Real-time parameter re-evaluation
             </span>
           </div>
@@ -227,7 +210,7 @@ export const WhatIfSimulationPage: React.FC<{
           {/* Store and Item Selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Target Location</label>
+              <label className="text-sm font-semibold text-copy block mb-1">Target Location</label>
               <select
                 value={store}
                 onChange={(e) => {
@@ -235,7 +218,7 @@ export const WhatIfSimulationPage: React.FC<{
                   setStore(s);
                   onStoreChange(s);
                 }}
-                className="w-full bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-3 py-2 text-xs font-medium focus:border-brand-cyan"
+                className="w-full bg-surface-inset text-copy border border-surface-border rounded-lg px-3 py-2 text-sm font-medium focus:border-brand-cyan"
               >
                 {stores.map((s) => (
                   <option key={s.store_id} value={s.store_id}>
@@ -246,7 +229,7 @@ export const WhatIfSimulationPage: React.FC<{
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Product SKU</label>
+              <label className="text-sm font-semibold text-copy block mb-1">Product SKU</label>
               <select
                 value={item}
                 onChange={(e) => {
@@ -254,7 +237,7 @@ export const WhatIfSimulationPage: React.FC<{
                   setItem(it);
                   onItemChange(it);
                 }}
-                className="w-full bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-3 py-2 text-xs font-medium focus:border-brand-cyan truncate"
+                className="w-full bg-surface-inset text-copy border border-surface-border rounded-lg px-3 py-2 text-sm font-medium focus:border-brand-cyan truncate"
               >
                 {catalog.filter((p) => p.item_id !== null).map((p) => (
                   <option key={p.item_id} value={p.item_id!}>
@@ -266,10 +249,10 @@ export const WhatIfSimulationPage: React.FC<{
           </div>
 
           {/* Slider 1: Expected Demand Shock % */}
-          <div className="space-y-1.5 p-3.5 rounded-xl bg-navy-900 border border-surface-border">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-200">Expected Demand Surge / Shock:</span>
-              <span className={`font-mono font-bold text-sm ${demandShockPct > 0 ? 'text-amber-400' : demandShockPct < 0 ? 'text-rose-400' : 'text-slate-300'}`}>
+          <div className="space-y-1.5 p-3.5 rounded-xl bg-canvas border border-surface-border">
+            <div className="flex justify-between items-center text-sm">
+              <span className="font-semibold text-copy">Expected Demand Surge / Shock:</span>
+              <span className={`tabular-nums font-bold text-sm ${demandShockPct > 0 ? 'text-brand-amber' : demandShockPct < 0 ? 'text-brand-rose' : 'text-copy'}`}>
                 {demandShockPct > 0 ? `+${demandShockPct}%` : `${demandShockPct}%`}
               </span>
             </div>
@@ -280,9 +263,9 @@ export const WhatIfSimulationPage: React.FC<{
               step="5"
               value={demandShockPct}
               onChange={(e) => setDemandShockPct(Number(e.target.value))}
-              className="w-full h-2 bg-navy-950 rounded-lg appearance-none cursor-pointer accent-brand-cyan"
+              className="w-full h-2 bg-surface-card rounded-lg appearance-none cursor-pointer accent-brand-cyan"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-xs text-muted tabular-nums">
               <span>-40% Lull</span>
               <span>-10%</span>
               <span>0% Baseline</span>
@@ -293,10 +276,10 @@ export const WhatIfSimulationPage: React.FC<{
           </div>
 
           {/* Slider 2: Current Inventory Units */}
-          <div className="space-y-1.5 p-3.5 rounded-xl bg-navy-900 border border-surface-border">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-200">Configured Inventory on Hand:</span>
-              <span className="font-mono font-bold text-sm text-brand-emerald">
+          <div className="space-y-1.5 p-3.5 rounded-xl bg-canvas border border-surface-border">
+            <div className="flex justify-between items-center text-sm">
+              <span className="font-semibold text-copy">Configured Inventory on Hand:</span>
+              <span className="tabular-nums font-bold text-sm text-brand-emerald">
                 {inventoryOverride.toLocaleString()} units
               </span>
             </div>
@@ -307,9 +290,9 @@ export const WhatIfSimulationPage: React.FC<{
               step="20"
               value={inventoryOverride}
               onChange={(e) => setInventoryOverride(Number(e.target.value))}
-              className="w-full h-2 bg-navy-950 rounded-lg appearance-none cursor-pointer accent-brand-emerald"
+              className="w-full h-2 bg-surface-card rounded-lg appearance-none cursor-pointer accent-brand-emerald"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-xs text-muted tabular-nums">
               <span>20 (Depleted)</span>
               <span>250</span>
               <span>500</span>
@@ -321,13 +304,13 @@ export const WhatIfSimulationPage: React.FC<{
           {/* Dual Inputs: Supplier Lead Time & Target Service Level */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-sm font-semibold text-copy block mb-1">
                 Supplier Lead Time (Days)
               </label>
               <select
                 value={leadTimeDays}
                 onChange={(e) => setLeadTimeDays(Number(e.target.value))}
-                className="w-full bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-3 py-2 text-xs font-medium focus:border-brand-cyan"
+                className="w-full bg-surface-inset text-copy border border-surface-border rounded-lg px-3 py-2 text-sm font-medium focus:border-brand-cyan"
               >
                 <option value={3}>3 Days (Express Courier)</option>
                 <option value={7}>7 Days (Standard Regional)</option>
@@ -338,13 +321,13 @@ export const WhatIfSimulationPage: React.FC<{
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-sm font-semibold text-copy block mb-1">
                 Target Service Level
               </label>
               <select
                 value={targetServiceLevel}
                 onChange={(e) => setTargetServiceLevel(Number(e.target.value))}
-                className="w-full bg-navy-850 text-slate-200 border border-surface-border rounded-lg px-3 py-2 text-xs font-medium focus:border-brand-cyan"
+                className="w-full bg-surface-inset text-copy border border-surface-border rounded-lg px-3 py-2 text-sm font-medium focus:border-brand-cyan"
               >
                 <option value={85}>85% (Z = 1.04 - Lean)</option>
                 <option value={90}>90% (Z = 1.28 - Standard)</option>
@@ -355,82 +338,82 @@ export const WhatIfSimulationPage: React.FC<{
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-sm font-semibold text-copy block mb-1">
                 Configured Unit Price (₹)
               </label>
               <input
                 type="number"
                 value={unitPriceOverride}
                 onChange={(e) => setUnitPriceOverride(Number(e.target.value))}
-                className="w-full bg-navy-850 text-white border border-surface-border rounded-lg px-3 py-2 text-xs font-mono focus:border-brand-cyan"
+                className="w-full bg-surface-inset text-ink border border-surface-border rounded-lg px-3 py-2 text-sm tabular-nums focus:border-brand-cyan"
               />
             </div>
           </div>
         </div>
 
         {/* Right Col: Scenario Outcome Card */}
-        <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-lg flex flex-col justify-between space-y-4">
+        <div className="p-5 rounded-xl bg-surface-card border border-surface-border shadow-panel flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <span className="text-xs font-bold text-white uppercase tracking-wider">
+              <span className="text-sm font-bold text-ink uppercase tracking-wider">
                 Simulated Impact
               </span>
               <span
-                className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   riskLevel === 'High Risk'
-                    ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                    ? 'bg-rose-500/15 text-brand-rose border-rose-500/30'
                     : riskLevel === 'Medium Risk'
-                    ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                    : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                    ? 'bg-amber-500/15 text-brand-amber border-amber-500/30'
+                    : 'bg-emerald-500/15 text-brand-emerald border-emerald-500/30'
                 }`}
               >
                 {riskLevel}
               </span>
             </div>
 
-            <div className="space-y-3 pt-3 text-xs">
+            <div className="space-y-3 pt-3 text-sm">
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Baseline Demand:</span>
-                <span className="font-mono text-slate-200">{baselineDailyDemand.toFixed(1)} units/day</span>
+                <span className="text-muted">Baseline Demand:</span>
+                <span className="tabular-nums text-copy">{baselineDailyDemand.toFixed(1)} units/day</span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Simulated Demand:</span>
-                <span className="font-mono text-brand-cyan font-bold">{simulatedDailyDemand.toFixed(1)} units/day</span>
+                <span className="text-muted">Simulated Demand:</span>
+                <span className="tabular-nums text-brand-cyan font-bold">{simulatedDailyDemand.toFixed(1)} units/day</span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Days of Supply Remaining:</span>
-                <span className={`font-mono font-bold ${daysOfSupply < leadTimeDays ? 'text-rose-400' : 'text-slate-200'}`}>
+                <span className="text-muted">Days of Supply Remaining:</span>
+                <span className={`tabular-nums font-bold ${daysOfSupply < leadTimeDays ? 'text-brand-rose' : 'text-copy'}`}>
                   {daysOfSupply.toFixed(1)} days
                 </span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Simulated Safety Stock:</span>
-                <span className="font-mono text-slate-200">{simulatedSafetyStock} units</span>
+                <span className="text-muted">Simulated Safety Stock:</span>
+                <span className="tabular-nums text-copy">{simulatedSafetyStock} units</span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Simulated Reorder Point:</span>
-                <span className="font-mono text-amber-400 font-bold">{simulatedReorderPoint} units</span>
+                <span className="text-muted">Simulated Reorder Point:</span>
+                <span className="tabular-nums text-brand-amber font-bold">{simulatedReorderPoint} units</span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Inventory Gap / Deficit:</span>
-                <span className={`font-mono font-bold ${inventoryGap < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                <span className="text-muted">Inventory Gap / Deficit:</span>
+                <span className={`tabular-nums font-bold ${inventoryGap < 0 ? 'text-brand-rose' : 'text-brand-emerald'}`}>
                   {inventoryGap > 0 ? `+${inventoryGap} units surplus` : `${inventoryGap} units deficit`}
                 </span>
               </div>
 
               <div className="flex justify-between py-1.5 border-b border-surface-border/50">
-                <span className="text-slate-400">Suggested Order Units:</span>
-                <span className="font-mono text-brand-emerald font-bold">{suggestedOrderQuantity} units</span>
+                <span className="text-muted">Suggested Order Units:</span>
+                <span className="tabular-nums text-brand-emerald font-bold">{suggestedOrderQuantity} units</span>
               </div>
 
               <div className="flex justify-between py-1.5">
-                <span className="text-slate-400">Reorder Cost (₹):</span>
-                <span className="font-mono text-emerald-400 font-bold">
+                <span className="text-muted">Reorder Cost (₹):</span>
+                <span className="tabular-nums text-brand-emerald font-bold">
                   {formatINR(suggestedOrderQuantity * (selectedProd?.unit_cost ?? 200))}
                 </span>
               </div>
@@ -438,8 +421,8 @@ export const WhatIfSimulationPage: React.FC<{
           </div>
 
           {/* Risk Explanation Alert */}
-          <div className="p-3 rounded-lg bg-navy-900 border border-surface-border text-[11px] text-slate-300 space-y-1">
-            <span className="font-semibold text-white flex items-center">
+          <div className="p-3 rounded-lg bg-canvas border border-surface-border text-xs text-copy space-y-1">
+            <span className="font-semibold text-ink flex items-center">
               <Info className="w-3.5 h-3.5 mr-1 text-brand-cyan" />
               Scenario Evaluation Note:
             </span>
